@@ -186,6 +186,86 @@ h2{font-size:var(--fs-name)}
 .fair-name{font-weight:700}
 .fair-count{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);text-align:center;padding:22px 0}
+
+/* ===== new shape (placeholder styling, swap with his art) ===== */
+.modes{display:flex;flex-direction:column;gap:12px}
+.mode-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;color:var(--ink);font-family:var(--font-body);cursor:pointer;
+}
+.mode-btn:active{transform:scale(.99)}
+.mode-btn .m-title{font-size:clamp(19px,5.4vw,23px);font-weight:800}
+.mode-btn .m-sub{font-size:var(--fs-small);color:var(--muted);font-weight:600}
+.mode-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.mode-btn.primary .m-sub{color:rgba(0,0,0,.6)}
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vote-card{
+  position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
+  color:var(--ink);font-family:var(--font-body);font-weight:800;font-size:var(--fs-body);text-align:right;cursor:pointer;
+}
+.vote-card .v-art{font-size:26px;line-height:1;opacity:.55}
+.vote-card .v-count{
+  position:absolute;inset-inline-start:10px;inset-block-start:10px;background:var(--accent);color:var(--accent-ink);
+  border-radius:999px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;
+}
+.vote-card.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.word-squares{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl}
+.sq{
+  width:clamp(30px,9vw,42px);height:clamp(38px,11vw,52px);border-radius:8px;background:var(--surface-2);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:clamp(20px,6vw,28px);font-weight:900;
+}
+.sq.filled{background:var(--surface);border-color:var(--accent);color:var(--accent)}
+.sq.gap{background:transparent;border-color:transparent}
+.keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.key{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+  font-family:var(--font-body);font-weight:800;font-size:clamp(16px,4.6vw,20px);min-height:44px;cursor:pointer;
+}
+.key:active{transform:scale(.96)}
+.key.used{opacity:.35;pointer-events:none}
+.key.right{background:var(--ok);color:#04231a;border-color:transparent}
+.key.wrong{background:var(--dare);color:#2a0710;border-color:transparent}
+.statue{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:120px}
+.statue .piece{opacity:0;transition:opacity .2s ease}
+.statue .piece.on{opacity:1}
+.st-hat{width:44px;height:12px;background:var(--accent);border-radius:4px 4px 0 0;position:relative;top:0}
+.st-hat:after{content:"";position:absolute;inset-inline-start:-10px;bottom:-3px;width:64px;height:5px;background:var(--accent);border-radius:3px}
+.st-head{width:34px;height:34px;border-radius:50%;background:var(--ink);margin:0 auto}
+.st-body{width:40px;height:34px;background:var(--ink);border-radius:6px;position:relative;margin:0 auto}
+.st-body:before,.st-body:after{content:"";position:absolute;top:2px;width:9px;height:30px;background:var(--ink);border-radius:5px}
+.st-body:before{inset-inline-start:-11px}
+.st-body:after{inset-inline-end:-11px}
+.st-legs{width:34px;height:30px;background:var(--ink);border-radius:0 0 6px 6px;margin:0 auto;position:relative}
+.st-legs:before,.st-legs:after{content:"";position:absolute;bottom:-4px;width:12px;height:26px;background:var(--ink);border-radius:4px}
+.st-legs:before{inset-inline-start:-2px}
+.st-legs:after{inset-inline-end:-2px}
+.statue-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.round-banner{
+  margin-top:12px;padding:14px;border-radius:var(--radius-sm);text-align:center;font-weight:800;
+  background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);
+}
+.round-banner.bad{background:color-mix(in srgb,var(--dare) 16%,transparent);border-color:color-mix(in srgb,var(--dare) 45%,transparent)}
+.tiny{font-size:12px;color:var(--muted);font-weight:600}
+.section-art{
+  height:38vh;min-height:190px;border-radius:var(--radius);border:1px solid var(--line);
+  background-color:var(--surface-2);image-rendering:pixelated;
+  background-image:linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--art-bg,repeating-linear-gradient(90deg,#2a3442 0 12px,#212a37 12px 24px));
+  background-size:cover;position:relative;overflow:hidden;
+}
+.section-art:after{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.05) 0 6px,transparent 6px 18px);
+  mix-blend-mode:overlay;
+}
+.section-name{
+  text-align:center;font-family:var(--font-display);font-weight:900;letter-spacing:.02em;
+  font-size:clamp(30px,10vw,46px);text-transform:none;
+  text-shadow:3px 3px 0 rgba(0,0,0,.45);
+}
+.section-name.pixel{font-family:var(--font-display);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -211,6 +291,88 @@ h2{font-size:var(--fs-name)}
     </div>
     <div class="bottom">
       <button id="btn-start" class="btn btn-accent btn-xl" disabled>ابدأ اللعبة</button>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY ============ -->
+  <section class="screen" id="scr-entry">
+    <div class="pad scroll">
+      <header class="hero">
+        <h1>العيد</h1>
+        <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل الكابوي.</p>
+      </header>
+      <div class="modes">
+        <button id="btn-mode-qr" class="mode-btn primary">
+          <span class="m-title">لعبة جديدة</span>
+          <span class="m-sub">كل تيم يلعب على موبايله بكود QR</span>
+        </button>
+        <button id="btn-mode-local" class="mode-btn">
+          <span class="m-title">العب على الموبايل ده</span>
+          <span class="m-sub">موبايل واحد بيلف على اللاعبين</span>
+        </button>
+      </div>
+      <p id="qr-note" class="hint" hidden>وضع التيمات بالـ QR لسه بيتظبط.</p>
+    </div>
+  </section>
+
+  <!-- ============ VOTE ============ -->
+  <section class="screen" id="scr-vote">
+    <div class="topbar">
+      <span class="brand">التصويت</span>
+      <span id="vote-progress" class="tiny"></span>
+    </div>
+    <div class="pad scroll">
+      <p class="kicker">هتلعبوا فين؟</p>
+      <h2 id="vote-turn" class="player-name">—</h2>
+      <p class="tiny">كل واحد يصوّت لمكان. المكان اللي يجيب أغلب الأصوات هو اللي هتلعبوه.</p>
+      <div id="vote-grid" class="vote-grid"></div>
+      <div id="vote-result" class="round-banner" hidden></div>
+    </div>
+    <div class="bottom">
+      <button id="btn-vote-start" class="btn btn-accent btn-xl" hidden>يلا نبدأ</button>
+    </div>
+  </section>
+
+  <!-- ============ GUESS ============ -->
+  <section class="screen" id="scr-guess">
+    <div class="topbar">
+      <span class="brand">الكلمة المخفية</span>
+      <span id="guess-player" class="topbar-name">—</span>
+    </div>
+    <div class="pad scroll">
+      <div id="word-squares" class="word-squares"></div>
+      <p id="guess-msg" class="tiny" style="text-align:center;min-height:18px"></p>
+      <div class="statue">
+        <div class="statue-col">
+          <div class="piece st-hat" id="pc-hat"></div>
+          <div class="piece st-head" id="pc-head"></div>
+          <div class="piece st-body" id="pc-body"></div>
+          <div class="piece st-legs" id="pc-legs"></div>
+        </div>
+      </div>
+      <p class="tiny" style="text-align:center">٤ غلطات = الكابوي يكمل</p>
+      <div id="keyboard" class="keyboard"></div>
+      <div class="row" style="margin-top:12px">
+        <input id="inp-word" class="input" type="text" placeholder="أو اكتب الكلمة كلها" autocomplete="off" autocapitalize="off">
+        <button id="btn-guess-word" class="btn btn-ghost btn-sq">خمّن</button>
+      </div>
+      <p id="players-state" class="tiny" style="text-align:center;margin-top:10px"></p>
+      <div id="round-banner" class="round-banner" hidden></div>
+    </div>
+    <div class="bottom">
+      <button id="btn-guess-next" class="btn btn-accent btn-xl" hidden>التالي</button>
+    </div>
+  </section>
+
+  <!-- ============ SECTION ============ -->
+  <section class="screen" id="scr-section">
+    <div class="pad scroll" id="section-body">
+      <div id="section-art" class="section-art"></div>
+      <h2 id="section-name" class="section-name">—</h2>
+      <p id="section-hint" class="tiny" style="text-align:center"></p>
+    </div>
+    <div class="bottom">
+      <button id="btn-section-start" class="btn btn-accent btn-xl">يلا نبدأ</button>
     </div>
   </section>
 
@@ -283,7 +445,7 @@ h2{font-size:var(--fs-name)}
       <div class="big-check">✓</div>
       <h2 class="done-title">التحدي خلص</h2>
       <p id="done-who" class="muted"></p>
-      <p class="kicker" style="margin-top:18px">الدور الجاي على</p>
+      <p class="kicker" id="done-kicker" style="margin-top:18px">الدور الجاي على</p>
       <h2 id="done-next" class="player-name">—</h2>
     </div>
     <div class="bottom">
@@ -380,7 +542,7 @@ var DARES = [
 
 var POOLS = {physical:PHYSICAL, performance:PERFORMANCE, dare:DARES};
 
-var TYPE_LABEL = {physical:'تمرين', performance:'تمثيل', dare:'جرأة'};
+var TYPE_LABEL = {physical:'تمرين', performance:'تمثيل', dare:'جرأة', place:'تحدي المكان'};
 
 /* ==========================================================================
    4) PARSING  —  نقرا الوقت أو العدّ من نص التحدي نفسه.
@@ -428,16 +590,27 @@ var S = {
   players: [],
   turn: 0,
   history: [],
-  queues: {physical:[], performance:[], dare:[]},
-  lastUsed: {physical:null, performance:null, dare:null},
-  current: null
+  queues: {physical:[], performance:[], dare:[], place:[]},
+  lastUsed: {physical:null, performance:null, dare:null, place:null},
+  current: null,
+  phase: 'entry',
+  place: null,
+  votes: [],
+  voter: 0,
+  round: null,
+  statues: [],
+  wordQueue: null,
+  wordQueuePlace: null,
+  guessMade: false
 };
 
 function $(id){ return document.getElementById(id); }
 function save(){
   try { localStorage.setItem(STORE_KEY, JSON.stringify({
     players:S.players, turn:S.turn, history:S.history,
-    queues:S.queues, lastUsed:S.lastUsed
+    queues:S.queues, lastUsed:S.lastUsed,
+    phase:S.phase, place:S.place, votes:S.votes, voter:S.voter,
+    round:S.round, statues:S.statues, wordQueue:S.wordQueue, wordQueuePlace:S.wordQueuePlace
   })); } catch(e){}
 }
 function load(){
@@ -447,15 +620,21 @@ function load(){
     var d = JSON.parse(raw);
     if (!d || !d.players || !d.players.length) return false;
     S.players = d.players; S.turn = d.turn || 0; S.history = d.history || [];
-    S.queues = d.queues || {physical:[], performance:[], dare:[]};
-    S.lastUsed = d.lastUsed || {physical:null, performance:null, dare:null};
+    S.queues = d.queues || {physical:[], performance:[], dare:[], place:[]};
+    S.lastUsed = d.lastUsed || {physical:null, performance:null, dare:null, place:null};
+    S.phase = d.phase || 'play'; S.place = d.place || null;
+    S.votes = d.votes || []; S.voter = d.voter || 0;
+    S.round = d.round || null; S.statues = d.statues || []; S.wordQueue = d.wordQueue || null;
+    S.wordQueuePlace = d.wordQueuePlace || null;
     return true;
   } catch(e){ return false; }
 }
 function resetSession(){
   S.turn = 0; S.history = []; S.current = null;
-  S.queues = {physical:[], performance:[], dare:[]};
-  S.lastUsed = {physical:null, performance:null, dare:null};
+  S.queues = {physical:[], performance:[], dare:[], place:[]};
+  S.lastUsed = {physical:null, performance:null, dare:null, place:null};
+  S.place = null; S.votes = []; S.voter = 0; S.round = null; S.statues = [];
+  S.wordQueue = null; S.wordQueuePlace = null; S.guessMade = false;
 }
 
 /* ==========================================================================
@@ -557,6 +736,8 @@ function nextPlayerName(){
   return S.players[(S.turn + 1) % S.players.length];
 }
 function renderTurn(){
+  S.guessMade = false;
+  save();
   $('turn-name').textContent = currentPlayer();
   $('turn-next').textContent = S.players.length > 1 ? ('بعده: ' + nextPlayerName()) : '';
   $('turn-round').textContent = 'الدور رقم ' + (S.history.length + 1);
@@ -570,12 +751,18 @@ var T = null;   /* timer */
 var R = null;   /* reps */
 
 function drawChallenge(){
-  var type = nextType();
+  var pl = sectionById(S.place);
+  var usePlace = !!(pl && pl.challenges && pl.challenges.length);
+  if (usePlace) POOLS.place = pl.challenges;
+  var type = usePlace ? 'place' : nextType();
   if (!type) { return; }
   var item = takeFrom(type);
   var text, warning = '', orig = '', parsed;
 
-  if (type === 'physical'){
+  if (type === 'place'){
+    parsed = parseChallenge(item);
+    text = item;
+  } else if (type === 'physical'){
     parsed = parseChallenge(item.raw);
     text = item.ar;
     orig = item.raw;
@@ -782,14 +969,13 @@ function finishChallenge(){
 function renderDone(){
   var last = S.history[S.history.length - 1];
   $('done-who').textContent = last ? (last.p + ' — ' + (TYPE_LABEL[last.type] || 'تحدي')) : '';
-  $('done-next').textContent = nextPlayerName();
-  $('btn-next').textContent = S.players.length > 1 ? ('التالي: ' + nextPlayerName()) : 'التالي';
+  $('done-kicker').textContent = 'دلوقتي خمّن حرف';
+  $('done-next').textContent = currentPlayer();
+  $('btn-next').textContent = 'خمّن حرف';
   show('scr-done');
 }
 function goNext(){
-  S.turn = (S.turn + 1) % S.players.length;
-  save();
-  renderTurn();
+  renderGuess();
 }
 function skipTurn(){
   S.history.push({
@@ -868,12 +1054,20 @@ function keepAwake(){
 function startGame(){
   if (S.players.length < 2) return;
   resetSession();
+  S.phase = 'vote';
   save();
   keepAwake();
+  renderVote();
+}
+function startPlay(){
+  S.phase = 'play';
+  newRound();
+  save();
   renderTurn();
 }
 function newGame(){
   resetSession();
+  S.phase = 'setup';
   save();
   renderPlayers();
   show('scr-setup');
@@ -881,6 +1075,293 @@ function newGame(){
 function editPlayers(){
   renderPlayers();
   show('scr-setup');
+}
+
+
+/* ==========================================================================
+   16) SECTIONS  —  كل الأماكن وبياناتها في مكان واحد.
+   art.bg هو الخلفية البكسلية المؤقتة لحد ما تيجي الصور الحقيقية.
+   ========================================================================== */
+var SECTIONS = [
+  {
+    id:'street', name:'الشارع',
+    art:{ bg:'repeating-linear-gradient(0deg,#3b4657 0 18px,#2f3949 18px 36px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 26px,transparent 26px 52px)' },
+    words:['رصيف','تاكسي','ميكروباص','إشارة','كشك','عربية','بائع'],
+    challenges:[]
+  },
+  {
+    id:'greengrocer', name:'الخضري',
+    art:{ bg:'repeating-linear-gradient(0deg,#2f5d3a 0 16px,#264c30 16px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 10px,transparent 10px 30px)' },
+    words:['طماطم','خيار','بطاطس','بصل','جزر','باذنجان','كوسة'],
+    challenges:[]
+  },
+  {
+    id:'sweets', name:'محل الحلويات',
+    art:{ bg:'repeating-linear-gradient(0deg,#6b3b2a 0 14px,#59301f 14px 28px),repeating-linear-gradient(90deg,rgba(255,200,120,.10) 0 12px,transparent 12px 26px)' },
+    words:['كحك','بسبوسة','كنافة','قطايف','غريبة','زلابية'],
+    challenges:[]
+  },
+  {
+    id:'home', name:'البيت',
+    art:{ bg:'repeating-linear-gradient(0deg,#3a3550 0 20px,#2f2b43 20px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 34px)' },
+    words:['سرير','مخدة','تلاجة','بوتاجاز','ستارة','لمبة'],
+    challenges:[]
+  }
+];
+function sectionById(id){
+  for (var i=0;i<SECTIONS.length;i++) if (SECTIONS[i].id === id) return SECTIONS[i];
+  return null;
+}
+
+/* ==========================================================================
+   17) VOTE
+   ========================================================================== */
+function voteCounts(){
+  var c = {};
+  SECTIONS.forEach(function(sc){ c[sc.id] = 0; });
+  S.votes.forEach(function(v){ if (c[v] !== undefined) c[v]++; });
+  return c;
+}
+function renderVote(){
+  var grid = $('vote-grid');
+  grid.innerHTML = '';
+  $('vote-result').hidden = true;
+  $('btn-vote-start').hidden = true;
+  if (S.voter >= S.players.length){ renderVoteResult(); return; }
+  $('vote-turn').textContent = S.players[S.voter];
+  $('vote-progress').textContent = 'صوّت ' + S.voter + ' من ' + S.players.length;
+  var counts = voteCounts();
+  SECTIONS.forEach(function(sc){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vote-card';
+    b.setAttribute('data-section', sc.id);
+    var art = document.createElement('span');
+    art.className = 'v-art';
+    art.style.background = sc.art.bg;
+    var nm = document.createElement('span');
+    nm.textContent = sc.name;
+    b.appendChild(art); b.appendChild(nm);
+    if (counts[sc.id] > 0){
+      var c = document.createElement('span');
+      c.className = 'v-count';
+      c.textContent = counts[sc.id];
+      b.appendChild(c);
+    }
+    b.addEventListener('click', function(){ castVote(sc.id); });
+    grid.appendChild(b);
+  });
+  show('scr-vote');
+}
+function castVote(id){
+  S.votes[S.voter] = id;
+  S.voter++;
+  save();
+  renderVote();
+}
+function renderVoteResult(){
+  var counts = voteCounts();
+  var max = 0, top = [];
+  SECTIONS.forEach(function(sc){
+    var c = counts[sc.id];
+    if (c > max){ max = c; top = [sc.id]; }
+    else if (c === max && c > 0){ top.push(sc.id); }
+  });
+  if (!top.length) top = [SECTIONS[0].id];
+  var tie = top.length > 1;
+  var winnerId = top[Math.floor(Math.random() * top.length)];
+  S.place = winnerId;
+  S.phase = 'section';
+  save();
+
+  var box = $('vote-result');
+  box.innerHTML = '';
+  box.hidden = false;
+  var head = document.createElement('div');
+  head.textContent = 'المكان: ' + sectionById(winnerId).name;
+  head.style.fontSize = 'var(--fs-body)';
+  box.appendChild(head);
+
+  var tally = document.createElement('div');
+  tally.className = 'tiny';
+  tally.style.marginTop = '8px';
+  tally.textContent = SECTIONS.map(function(sc){
+    return sc.name + ': ' + counts[sc.id];
+  }).join('  ·  ');
+  box.appendChild(tally);
+
+  if (tie){
+    var note = document.createElement('div');
+    note.className = 'tiny';
+    note.style.marginTop = '6px';
+    note.textContent = 'تعادل بين ' + top.map(function(id){ return sectionById(id).name; }).join(' و ') +
+      ' — اخترنا ' + sectionById(winnerId).name + ' بالقرعة.';
+    box.appendChild(note);
+  }
+  $('vote-turn').textContent = '';
+  $('vote-progress').textContent = 'خلص التصويت';
+  $('btn-vote-start').hidden = false;
+  show('scr-vote');
+}
+
+/* ==========================================================================
+   18) SECTION
+   ========================================================================== */
+function renderSection(){
+  var sc = sectionById(S.place) || SECTIONS[0];
+  $('section-art').style.setProperty('--art-bg', sc.art.bg);
+  $('section-name').textContent = sc.name;
+  $('section-hint').textContent = 'الكلمات والتحديات من ' + sc.name + '. كل واحد عنده كابوي بتاعه.';
+  show('scr-section');
+}
+
+/* ==========================================================================
+   19) ROUND + GUESS
+   ========================================================================== */
+var KEY_LETTERS = ['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي','ة','ء'];
+function normLetter(ch){ return String(ch).replace(/[أإآٱ]/g,'ا').replace(/[ىی]/g,'ي').replace(/ة/g,'ه'); }
+function normWord(w){ return String(w).replace(/[\u064B-\u0652\u0640]/g,'').split('').map(normLetter).join(''); }
+function currentStatue(){ return S.statues[S.turn] || 0; }
+function isOut(i){ return (S.statues[i] || 0) >= 4; }
+
+function newRound(){
+  var sc = sectionById(S.place) || SECTIONS[0];
+  var words = (sc.words && sc.words.length) ? sc.words : ['العيد'];
+  if (!S.wordQueue || !S.wordQueue.length || S.wordQueuePlace !== sc.id){
+    S.wordQueue = shuffle(words.map(function(_, i){ return i; }));
+    S.wordQueuePlace = sc.id;
+  }
+  var idx = S.wordQueue.shift();
+  S.round = { word: words[idx], guessed:{}, done:false, result:null, winner:null };
+  S.statues = S.players.map(function(){ return 0; });
+  save();
+}
+function wordSolved(){
+  var w = S.round ? S.round.word : '';
+  var n = normWord(w);
+  for (var i=0;i<n.length;i++){
+    if (n[i] === ' ') continue;
+    if (!S.round.guessed[n[i]]) return false;
+  }
+  return true;
+}
+function nextAliveIndex(from){
+  var n = S.players.length;
+  for (var k=1;k<=n;k++){
+    var i = (from + k) % n;
+    if (!isOut(i)) return i;
+  }
+  return -1;
+}
+function advanceTurn(){
+  var nxt = nextAliveIndex(S.turn);
+  if (nxt === -1) return;
+  S.turn = nxt;
+  save();
+  renderTurn();
+}
+function renderGuess(){
+  var r = S.round;
+  if (!r){ newRound(); r = S.round; }
+  $('guess-player').textContent = currentPlayer();
+  var box = $('word-squares');
+  box.innerHTML = '';
+  var word = r.word;
+  for (var i=0;i<word.length;i++){
+    var ch = word[i];
+    var d = document.createElement('div');
+    if (ch === ' '){ d.className = 'sq gap'; box.appendChild(d); continue; }
+    d.className = 'sq';
+    if (r.guessed[normLetter(ch)]){ d.textContent = ch; d.classList.add('filled'); }
+    box.appendChild(d);
+  }
+  var kb = $('keyboard');
+  kb.innerHTML = '';
+  KEY_LETTERS.forEach(function(L){
+    var k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'key';
+    k.textContent = L;
+    if (r.guessed[normLetter(L)] || r.done || S.guessMade) k.classList.add('used');
+    k.addEventListener('click', function(){ guessLetter(L); });
+    kb.appendChild(k);
+  });
+  var st = currentStatue();
+  $('pc-hat').classList.toggle('on', st >= 1);
+  $('pc-head').classList.toggle('on', st >= 2);
+  $('pc-body').classList.toggle('on', st >= 3);
+  $('pc-legs').classList.toggle('on', st >= 4);
+
+  $('players-state').textContent = S.players.map(function(p, i){
+    return isOut(i) ? (p + ': خرج') : (p + ': ' + (S.statues[i] || 0) + '/4');
+  }).join('  ·  ');
+
+  $('inp-word').disabled = !!S.guessMade || r.done;
+  var banner = $('round-banner');
+  var btn = $('btn-guess-next');
+  if (r.done){
+    banner.hidden = false;
+    banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
+    banner.textContent = r.result === 'win'
+      ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
+      : ('محدش عرفها — الكلمة كانت: ' + r.word);
+    btn.hidden = false;
+    btn.textContent = 'جولة جديدة';
+    $('guess-msg').textContent = '';
+  } else {
+    banner.hidden = true;
+    btn.hidden = !S.guessMade;
+    var nx = nextAliveIndex(S.turn);
+    btn.textContent = 'التالي: ' + (nx >= 0 ? S.players[nx] : '');
+  }
+  show('scr-guess');
+}
+function guessLetter(L){
+  var r = S.round;
+  if (!r || r.done) return;
+  var k = normLetter(L);
+  if (r.guessed[k]) return;
+  r.guessed[k] = true;
+  S.guessMade = true;
+  var hit = normWord(r.word).indexOf(k) >= 0;
+  if (hit){
+    beep(1);
+    $('guess-msg').textContent = 'صح ✓';
+  } else {
+    S.statues[S.turn] = Math.min(4, (S.statues[S.turn] || 0) + 1);
+    if (navigator.vibrate){ try { navigator.vibrate(60); } catch(e){} }
+    $('guess-msg').textContent = isOut(S.turn) ? 'غلط — الكابوي كمل، خرجت من الجولة' : 'غلط';
+  }
+  finishGuessStep();
+}
+function guessWhole(){
+  var r = S.round;
+  if (!r || r.done) return;
+  var guess = ($('inp-word').value || '').trim();
+  if (!guess) return;
+  $('inp-word').value = '';
+  S.guessMade = true;
+  if (normWord(guess) === normWord(r.word)){
+    beep(2);
+    r.done = true; r.result = 'win'; r.winner = currentPlayer();
+    save(); renderGuess();
+    return;
+  }
+  S.statues[S.turn] = Math.min(4, (S.statues[S.turn] || 0) + 1);
+  if (navigator.vibrate){ try { navigator.vibrate(60); } catch(e){} }
+  $('guess-msg').textContent = 'الكلمة غلط';
+  finishGuessStep();
+}
+function finishGuessStep(){
+  var r = S.round;
+  if (wordSolved()){
+    r.done = true; r.result = 'win'; r.winner = currentPlayer();
+    beep(3);
+  } else if (S.players.every(function(_, i){ return isOut(i); })){
+    r.done = true; r.result = 'lose'; r.winner = null;
+  }
+  save();
+  renderGuess();
 }
 
 /* ==========================================================================
@@ -902,6 +1383,29 @@ $('btn-history').addEventListener('click', function(){ renderHistory(); show('sc
 $('btn-back').addEventListener('click', function(){ renderTurn(); });
 $('btn-newgame').addEventListener('click', newGame);
 $('btn-edit-players').addEventListener('click', editPlayers);
+$('btn-mode-local').addEventListener('click', function(){
+  resetSession(); S.phase = 'setup'; save(); renderPlayers(); show('scr-setup');
+});
+$('btn-mode-qr').addEventListener('click', function(){
+  $('qr-note').hidden = false;
+});
+$('btn-vote-start').addEventListener('click', renderSection);
+$('btn-section-start').addEventListener('click', startPlay);
+$('btn-guess-word').addEventListener('click', guessWhole);
+$('inp-word').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ e.preventDefault(); guessWhole(); }
+});
+$('btn-guess-next').addEventListener('click', function(){
+  var r = S.round;
+  if (r && r.done){
+    newRound();
+    S.turn = (S.turn + 1) % S.players.length;
+    save();
+    renderTurn();
+  } else {
+    advanceTurn();
+  }
+});
 
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible') keepAwake();
@@ -913,8 +1417,15 @@ document.addEventListener('visibilitychange', function(){
 (function boot(){
   var resumed = load();
   renderPlayers();
-  if (resumed && S.players.length >= 2) renderTurn();
-  else show('scr-setup');
+  if (resumed && S.players.length >= 2){
+    if (S.phase === 'play' && S.round) renderTurn();
+    else if (S.phase === 'section' && S.place) renderSection();
+    else if (S.phase === 'vote') renderVote();
+    else if (S.phase === 'setup') show('scr-setup');
+    else show('scr-entry');
+  } else {
+    show('scr-entry');
+  }
 })();
 </script>
 </body>
