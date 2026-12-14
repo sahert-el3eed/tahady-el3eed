@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f1319">
+<title>تحدي العيد</title>
+<style>
+/* ==========================================================================
+   1) THEME  —  كل الألوان والخطوط والمسافات في هذا البلوك فقط.
+   لتغيير شكل اللعبة: غيّر المتغيّرات تحت، أو أعد كتابة بلوك 2 (المكوّنات).
+   ========================================================================== */
+:root{
+  --bg:#0f1319;
+  --surface:#181e27;
+  --surface-2:#212a37;
+  --line:#2c3644;
+  --ink:#f4f7fa;
+  --muted:#96a3b3;
+  --accent:#f4b942;
+  --accent-ink:#1b1305;
+  --physical:#4cc2ff;
+  --performance:#b18cff;
+  --dare:#ff7a8a;
+  --ok:#3ddc97;
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 12px 30px rgba(0,0,0,.35);
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif;
+  --font-display:var(--font-body);
+  --fs-hero:clamp(30px,10vw,46px);
+  --fs-name:clamp(34px,12vw,58px);
+  --fs-challenge:clamp(21px,6.2vw,30px);
+  --fs-body:clamp(16px,4.4vw,19px);
+  --fs-small:13.5px;
+  --fs-digits:clamp(46px,17vw,84px);
+  --pad:18px;
+  --gap:12px;
+}
+
+/* ==========================================================================
+   2) COMPONENTS
+   ========================================================================== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:var(--fs-body);line-height:1.5;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+}
+#app{position:fixed;inset:0;overflow:hidden}
+
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.screen.active{display:flex}
+[hidden]{display:none !important}
+
+.pad{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad);padding-top:8px}
+.pad.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#ch-body{margin:auto 0;display:flex;flex-direction:column;gap:var(--gap)}
+.center-col{justify-content:center;text-align:center;gap:6px}
+.bottom{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:10px;
+  padding:12px var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 70%,transparent);
+}
+
+/* text */
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:800;line-height:1.15}
+h1{font-size:var(--fs-hero)}
+h2{font-size:var(--fs-name)}
+.kicker{margin:0;color:var(--muted);font-size:var(--fs-body);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:var(--fs-small)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:var(--fs-body)}
+.label{display:block;font-weight:700;margin-bottom:10px;color:var(--ink)}
+.hint{margin:12px 0 0;color:var(--muted);font-size:var(--fs-small)}
+.hero{text-align:center;padding:18px 0 4px}
+.hero .logo{font-size:clamp(44px,14vw,64px);line-height:1}
+.player-name{font-size:var(--fs-name);color:var(--accent);word-break:break-word}
+
+/* top bar */
+.topbar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px var(--pad) 6px;
+}
+.brand{font-weight:800;color:var(--muted);font-size:var(--fs-small);letter-spacing:.02em}
+.topbar-name{font-weight:800;font-size:var(--fs-body);max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-actions{display:flex;gap:8px}
+
+/* buttons */
+.btn{
+  appearance:none;border:0;cursor:pointer;font-family:var(--font-body);
+  font-weight:800;font-size:var(--fs-body);border-radius:var(--radius-sm);
+  padding:14px 18px;min-height:52px;transition:transform .06s ease,opacity .15s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-accent{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.btn-ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.btn-xl{min-height:64px;font-size:clamp(19px,5.4vw,24px);border-radius:var(--radius)}
+.btn-lg{min-height:56px}
+.btn-sm{min-height:40px;padding:8px 14px;font-size:var(--fs-small);border-radius:12px}
+.btn-sq{padding:0 20px;min-height:52px}
+.btn-tap{min-height:104px;font-size:clamp(20px,6vw,26px);border-radius:var(--radius)}
+.btn-tap.done{background:var(--ok);color:#04231a}
+.ctrl-row{display:flex;gap:10px}
+.ctrl-row .btn{flex:1}
+
+/* inputs */
+.input{
+  flex:1;min-width:0;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--ink);border-radius:var(--radius-sm);padding:14px 16px;
+  font-size:var(--fs-body);font-family:var(--font-body);min-height:52px;
+}
+.input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:stretch}
+
+/* cards / lists */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.chips{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 14px;font-weight:700;
+}
+.chip button{
+  appearance:none;border:0;background:transparent;color:var(--muted);font-size:20px;
+  line-height:1;cursor:pointer;padding:2px 6px;border-radius:999px;
+}
+.chip button:active{background:var(--line)}
+
+/* badge */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;
+  font-size:var(--fs-small);font-weight:800;background:var(--surface-2);border:1px solid var(--line);
+}
+.badge.physical{color:var(--physical);border-color:color-mix(in srgb,var(--physical) 45%,transparent)}
+.badge.performance{color:var(--performance);border-color:color-mix(in srgb,var(--performance) 45%,transparent)}
+.badge.dare{color:var(--dare);border-color:color-mix(in srgb,var(--dare) 45%,transparent)}
+
+/* challenge */
+.challenge-text{
+  font-size:var(--fs-challenge);font-weight:800;line-height:1.45;
+  padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+}
+.warning{
+  margin:10px 0 0;padding:10px 14px;border-radius:var(--radius-sm);font-size:var(--fs-small);
+  font-weight:700;color:var(--dare);background:color-mix(in srgb,var(--dare) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--dare) 40%,transparent);
+}
+.orig{margin:8px 0 0;color:var(--muted);font-size:var(--fs-small)}
+
+/* timer / reps modules */
+.module{margin-top:6px;text-align:center}
+.bar{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;width:100%;background:var(--accent);border-radius:999px;transition:width .12s linear}
+.digits{
+  font-size:var(--fs-digits);font-weight:900;font-variant-numeric:tabular-nums;
+  line-height:1.05;margin-top:10px;letter-spacing:.01em;
+}
+.digits.finished{color:var(--ok)}
+.reps-row{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.digits-target{font-size:clamp(22px,7vw,32px);font-weight:800;color:var(--muted)}
+.digits-of{font-size:clamp(20px,6vw,28px);font-weight:700;color:var(--muted)}
+
+/* done screen */
+.big-check{font-size:clamp(56px,18vw,84px);line-height:1}
+.done-title{font-size:clamp(26px,8vw,36px)}
+#done-next{color:var(--accent)}
+
+/* history */
+.history{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.history li{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 14px;display:flex;flex-direction:column;gap:2px;
+}
+.history .h-top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:var(--fs-body)}
+.history .h-top .dot{width:8px;height:8px;border-radius:999px;flex:0 0 auto}
+.history .h-text{color:var(--muted);font-size:var(--fs-small);line-height:1.45}
+.history .h-when{margin-inline-start:auto;color:var(--muted);font-size:11px;font-weight:600}
+.fair-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.fair-row:last-child{border-bottom:0}
+.fair-name{font-weight:700}
+.fair-count{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);text-align:center;padding:22px 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen active" id="scr-setup">
+    <div class="pad scroll">
+      <header class="hero">
+        <div class="logo">🎉</div>
+        <h1>تحدي العيد</h1>
+        <p class="sub">الموبايل بيلف على اللاعبين، وكل دور بيطلع تحدي عشوائي: تمرين، أو حاجة تعملها قدام الكل.</p>
+      </header>
+      <div class="card">
+        <label class="label" for="inp-name">مين هيلعب؟</label>
+        <div class="row">
+          <input id="inp-name" class="input" type="text" autocomplete="off" autocapitalize="words"
+                 enterkeyhint="done" placeholder="اسم اللاعب" maxlength="18">
+          <button id="btn-add" class="btn btn-accent btn-sq">أضف</button>
+        </div>
+        <ul id="list-players" class="chips"></ul>
+        <p id="setup-hint" class="hint">لازم لاعبين على الأقل عشان تبدأ.</p>
+      </div>
+    </div>
+    <div class="bottom">
+      <button id="btn-start" class="btn btn-accent btn-xl" disabled>ابدأ اللعبة</button>
+    </div>
+  </section>
+
+  <!-- ============ TURN ============ -->
+  <section class="screen" id="scr-turn">
+    <div class="topbar">
+      <span class="brand">تحدي العيد</span>
+      <div class="topbar-actions">
+        <button id="btn-history" class="btn btn-ghost btn-sm">السجل</button>
+      </div>
+    </div>
+    <div class="pad center-col">
+      <p class="kicker">الدور على</p>
+      <h2 id="turn-name" class="player-name">—</h2>
+      <p id="turn-next" class="muted"></p>
+      <p id="turn-round" class="muted small"></p>
+    </div>
+    <div class="bottom">
+      <button id="btn-draw" class="btn btn-accent btn-xl">اسحب التحدي</button>
+      <button id="btn-skip" class="btn btn-ghost btn-sm">عدّي الدور</button>
+    </div>
+  </section>
+
+  <!-- ============ CHALLENGE ============ -->
+  <section class="screen" id="scr-challenge">
+    <div class="topbar">
+      <span id="ch-badge" class="badge">تحدي</span>
+      <span id="ch-player" class="topbar-name">—</span>
+    </div>
+    <div class="pad scroll">
+     <div id="ch-body">
+      <div id="ch-text" class="challenge-text"></div>
+      <p id="ch-warning" class="warning" hidden></p>
+      <p id="ch-orig" class="orig" hidden></p>
+
+      <div id="mod-timer" class="module" hidden>
+        <div class="bar"><i id="timer-bar"></i></div>
+        <div id="timer-digits" class="digits">0:00</div>
+        <div id="timer-state" class="muted small">&nbsp;</div>
+      </div>
+
+      <div id="mod-reps" class="module" hidden>
+        <div class="bar"><i id="reps-bar"></i></div>
+        <div class="reps-row">
+          <span id="reps-count" class="digits">0</span>
+          <span class="digits-of">من</span>
+          <span id="reps-target" class="digits-target">0</span>
+        </div>
+        <div id="reps-state" class="muted small">&nbsp;</div>
+      </div>
+
+      <div id="mod-free" class="module" hidden>
+        <p class="muted small" id="free-note">التحدي ده مفيهوش وقت محدد. خلّصه وبعدين اضغط «خلّصت التحدي».</p>
+      </div>
+     </div>
+    </div>
+    <div class="bottom">
+      <button id="btn-tap" class="btn btn-accent btn-tap" hidden>اضغط بعد كل تكرار</button>
+      <div class="ctrl-row" id="ctrl-row" hidden>
+        <button id="btn-main" class="btn btn-accent">ابدأ</button>
+        <button id="btn-pause" class="btn btn-ghost">إيقاف مؤقت</button>
+      </div>
+      <button id="btn-finish" class="btn btn-accent btn-lg">خلّصت التحدي</button>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="screen" id="scr-done">
+    <div class="pad center-col">
+      <div class="big-check">✅</div>
+      <h2 class="done-title">التحدي خلص</h2>
+      <p id="done-who" class="muted"></p>
+      <p class="kicker" style="margin-top:18px">الدور الجاي على</p>
+      <h2 id="done-next" class="player-name">—</h2>
+    </div>
+    <div class="bottom">
+      <button id="btn-next" class="btn btn-accent btn-xl">التالي</button>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="screen" id="scr-history">
+    <div class="topbar">
+      <span class="brand">السجل</span>
+      <div class="topbar-actions">
+        <button id="btn-back" class="btn btn-ghost btn-sm">رجوع</button>
+      </div>
+    </div>
+    <div class="pad scroll">
+      <div class="card">
+        <div id="fairness"></div>
+      </div>
+      <ul id="history-list" class="history"></ul>
+    </div>
+    <div class="bottom">
+      <button id="btn-newgame" class="btn btn-ghost btn-lg">لعبة جديدة</button>
+      <button id="btn-edit-players" class="btn btn-ghost btn-sm">تعديل اللاعبين</button>
+    </div>
+  </section>
+
+</div>
+<script>
+/* ==========================================================================
+   3) DATA  —  قوائم التحديات. النصوص زي ما هي.
+   ========================================================================== */
+
+/* تمارين (جسماني) — النص الإنجليزي هو الأصل، والعربي للعرض. */
+var PHYSICAL = [
+  {ar:'بلانك',                 en:'Plank',               raw:'Plank | 90 sec'},
+  {ar:'تمرين الضغط',           en:'Push up',             raw:'Push up | 15 rip'},
+  {ar:'سكوات',                 en:'Squat',               raw:'Squat | 40 rip'},
+  {ar:'قعدة على الحيطة',       en:'Wall sit',            raw:'Wall sit | 90 sec'},
+  {ar:'بيربي',                 en:'Burpees',             raw:'Burpees | 25 rip'},
+  {ar:'نطة وفتح',              en:'Jumping jacks',       raw:'Jumping jacks | 50 rip'},
+  {ar:'لمس الكتف في البلانك',  en:'Plank shoulder tap',  raw:'Plank shoulder tap | 40 rips per arm'},
+  {ar:'ثبات السكوات',          en:'Squat hold',          raw:'Squat hold | 60 sec'},
+  {ar:'لانجز',                 en:'Lunges',              raw:'Lunges | 25 rips per leg'},
+  {ar:'سكوات بالنطة',          en:'Jumping squat',       raw:'Jumping squat | 25 rip'}
+];
+
+/* تمثيل / أداء قدام المجموعة — 36 تحدي. */
+var PERFORMANCE = [
+  'المجموعة تختار لك شخصية تمثلها لمدة 5 دقائق.',
+  'اعمل خطاب انتخابي لإقناع أصحابك إنك لازم تبقى رئيس المجموعة.',
+  'ارتجل مشهد درامي مدته 3 دقائق باستخدام 5 كلمات عشوائية.',
+  'اتكلم لمدة دقيقتين من غير استخدام حرف معين.',
+  'اعمل عرض مواهب مرتجل أمام الجميع.',
+  'اختار ثلاث أشخاص وظبطوا رقصة وخلي حد يحكم ولو أعلى من 5 أنتوا كده فزت.',
+  'غني أغنية كاملة بصوت عالي أمام المجموعة.',
+  'اعمل مشهد اعتراف درامي لمدة دقيقتين.',
+  'قلد مدرسك المفضل لمدة دقيقة.',
+  'اعمل إعلان تلفزيوني عن منتج خيالي.',
+  'اتكلم بلهجة مختلفة لمدة 5 دقائق.',
+  'اعمل نشرة أخبار عن حياتك الشخصية.',
+  'مثّل إنك بتقدم برنامج مواهب.',
+  'اعمل رقصة مرتجلة لمدة دقيقة.',
+  'اشرح إزاي بتغسل أسنانك كأنك أستاذ جامعة.',
+  'اعمل خطاب انتخابي لإقناع المجموعة إنك تستحق تكون رئيس الفصل.',
+  'مثّل مشهد انفصال درامي مع كرسي.',
+  'اعمل تقليد كوميدي لنفسك وأنت بتتعصب.',
+  'احكي قصة حياتك كأنها فيلم رعب.',
+  'اعمل 60 ثانية Stand-up Comedy.',
+  'قدم اعتذار رسمي للجمهور عن خسارتك في اللعبة.',
+  'غنّي أغنية كاملة بدون موسيقى.',
+  'اعمل خطاب اعتراف درامي عن أكبر غلطة عملتها.',
+  'قلد نفسك وأنت بتحاول تكذب.',
+  'اعمل عرض Stand-up Comedy لمدة 3 دقائق.',
+  'مثّل مشهد بكاء درامي لمدة دقيقتين.',
+  'اتكلم بالفصحى لمدة 10 دقائق.',
+  'اعمل إعلان عن نفسك كأنك منتج للبيع.',
+  'مثّل مقابلة عمل وأنت بتجاوب إجابات غريبة.',
+  'اشرح موقف محرج بأسلوب وثائقي.',
+  'اعمل نشرة أخبار عن أغرب عاداتك.',
+  'مثّل مشهد شرير في فيلم لمدة دقيقتين.',
+  'ارتجل قصة باستخدام 10 كلمات عشوائية.',
+  'قدم خطاب تحفيزي عن موضوع تافه لمدة 3 دقائق.',
+  'اعمل تقليد صوتي لخمس شخصيات.',
+  'مثّل مشهد كوميدي من تأليفك بدون تحضير.'
+];
+
+/* تحديات "جرأة" — بتظهر أقل من غيرها. */
+var DARES = [
+  {text:'اكسر بيضة على دماغك.', warning:''},
+  {text:'كل ليمونة كاملة.', warning:'بعدها متحطّش إيدك على عينيك، واغسل إيدك على طول.'},
+  {text:'كل فلفل حرّاق.', warning:'بعدها متحطّش إيدك على عينيك، واغسل إيدك على طول.'}
+];
+
+var POOLS = {physical:PHYSICAL, performance:PERFORMANCE, dare:DARES};
+
+var TYPE_LABEL = {physical:'تمرين', performance:'تمثيل', dare:'جرأة'};
+
+/* ==========================================================================
+   4) PARSING  —  نقرا الوقت أو العدّ من نص التحدي نفسه.
+   ========================================================================== */
+function normDigits(s){
+  return String(s)
+    .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
+
+/* بيرجّع {kind:'time',seconds} أو {kind:'reps',count,per} أو {kind:'free'} */
+function parseChallenge(text){
+  var t = normDigits(text || '');
+  var m;
+
+  if ((m = t.match(/(\d+)\s*(?:seconds?|secs?|ثانية|ثانيه|ثواني|ثوانٍ)/i)))
+    return {kind:'time', seconds:parseInt(m[1],10)};
+  if ((m = t.match(/(\d+)\s*(?:minutes?|mins?|دقيقة|دقيقه|دقائق|دقايق)/i)))
+    return {kind:'time', seconds:parseInt(m[1],10)*60};
+  if (/دقيقتين|دقيقتان/.test(t)) return {kind:'time', seconds:120};
+  if (/دقيقة\s*(?:و\s*نص|ونص|ونصف)/.test(t)) return {kind:'time', seconds:90};
+  if (/نص\s*دقيقة|نصف\s*دقيقة/.test(t)) return {kind:'time', seconds:30};
+  if (/(?:^|[\s،.:؛])(?:لمدة\s*)?دقيقة(?=$|[\s،.:؛!؟])/.test(t)) return {kind:'time', seconds:60};
+
+  if ((m = t.match(/(\d+)\s*(?:rips?|reps?|عدة|عدات|تكرار|تكرارات)/i))){
+    var per = null;
+    if (/per\s*arm|لكل\s*دراع|للدراع|كل\s*دراع/i.test(t)) per = 'arm';
+    if (/per\s*leg|لكل\s*رجل|للرجل|كل\s*رجل/i.test(t)) per = 'leg';
+    return {kind:'reps', count:parseInt(m[1],10), per:per};
+  }
+  return {kind:'free'};
+}
+
+function fmtClock(sec){
+  sec = Math.max(0, Math.ceil(sec));
+  var m = Math.floor(sec/60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' + s : s);
+}
+
+/* ==========================================================================
+   5) STATE
+   ========================================================================== */
+var STORE_KEY = 'tahady-el3eed-v1';
+var S = {
+  players: [],
+  turn: 0,
+  history: [],
+  queues: {physical:[], performance:[], dare:[]},
+  lastUsed: {physical:null, performance:null, dare:null},
+  current: null
+};
+
+function $(id){ return document.getElementById(id); }
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({
+    players:S.players, turn:S.turn, history:S.history,
+    queues:S.queues, lastUsed:S.lastUsed
+  })); } catch(e){}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || !d.players || !d.players.length) return false;
+    S.players = d.players; S.turn = d.turn || 0; S.history = d.history || [];
+    S.queues = d.queues || {physical:[], performance:[], dare:[]};
+    S.lastUsed = d.lastUsed || {physical:null, performance:null, dare:null};
+    return true;
+  } catch(e){ return false; }
+}
+function resetSession(){
+  S.turn = 0; S.history = []; S.current = null;
+  S.queues = {physical:[], performance:[], dare:[]};
+  S.lastUsed = {physical:null, performance:null, dare:null};
+}
+
+/* ==========================================================================
+   6) SCREENS
+   ========================================================================== */
+function show(id){
+  var all = document.querySelectorAll('.screen');
+  for (var i=0;i<all.length;i++) all[i].classList.remove('active');
+  $(id).classList.add('active');
+}
+
+/* ==========================================================================
+   7) DECK  —  خلط المجموعات ومنع التكرار لحد ما المجموعة تخلص
+   ========================================================================== */
+function shuffle(a){
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function refill(pool){
+  var arr = [];
+  for (var i=0;i<POOLS[pool].length;i++) arr.push(i);
+  shuffle(arr);
+  if (arr.length > 1 && S.lastUsed[pool] !== null && arr[0] === S.lastUsed[pool]){
+    var t = arr[0]; arr[0] = arr[1]; arr[1] = t;
+  }
+  S.queues[pool] = arr;
+}
+function takeFrom(pool){
+  if (!S.queues[pool] || !S.queues[pool].length) refill(pool);
+  var idx = S.queues[pool].shift();
+  S.lastUsed[pool] = idx;
+  return POOLS[pool][idx];
+}
+function poolAvailable(pool){
+  return POOLS[pool] && POOLS[pool].length > 0;
+}
+/* نوع التحدي الجاي: نخلط التمرين والتمثيل، والجرأة أقل ومش مرتين ورا بعض. */
+function nextType(){
+  var recent = S.history.slice(-3).map(function(h){ return h.type; });
+  var last = recent[recent.length-1];
+  var lastTwo = recent.slice(-2);
+  if (last !== 'dare' && poolAvailable('dare') && Math.random() < 0.14) return 'dare';
+  var main = ['physical','performance'].filter(poolAvailable);
+  if (!main.length) return poolAvailable('dare') ? 'dare' : null;
+  if (lastTwo.length === 2 && lastTwo[0] === lastTwo[1] && main.length === 2){
+    var other = lastTwo[0] === 'physical' ? 'performance' : 'physical';
+    if (main.indexOf(other) >= 0) return other;
+  }
+  return main[Math.floor(Math.random()*main.length)];
+}
+
+/* ==========================================================================
+   8) SETUP
+   ========================================================================== */
+function renderPlayers(){
+  var ul = $('list-players');
+  ul.innerHTML = '';
+  S.players.forEach(function(name, i){
+    var li = document.createElement('li');
+    li.className = 'chip';
+    var span = document.createElement('span');
+    span.textContent = name;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'شيل ' + name);
+    btn.textContent = '×';
+    btn.addEventListener('click', function(){
+      S.players.splice(i,1); renderPlayers();
+    });
+    li.appendChild(span); li.appendChild(btn);
+    ul.appendChild(li);
+  });
+  var enough = S.players.length >= 2;
+  $('btn-start').disabled = !enough;
+  $('btn-start').textContent = S.history.length ? 'ابدأ من جديد' : 'ابدأ اللعبة';
+  $('setup-hint').textContent = enough
+    ? ('جاهزين: ' + S.players.length + ' لاعب. ابدأ لما تحب.')
+    : 'لازم لاعبين على الأقل عشان تبدأ.';
+}
+function addPlayer(){
+  var inp = $('inp-name');
+  var name = (inp.value || '').trim().replace(/\s+/g,' ');
+  if (!name) return;
+  if (S.players.length >= 12) return;
+  var dup = S.players.some(function(p){ return p.toLowerCase() === name.toLowerCase(); });
+  if (dup) { inp.value = ''; return; }
+  S.players.push(name);
+  inp.value = '';
+  inp.focus();
+  renderPlayers();
+}
+
+/* ==========================================================================
+   9) TURN
+   ========================================================================== */
+function currentPlayer(){ return S.players[S.turn] || ''; }
+function nextPlayerName(){
+  if (!S.players.length) return '';
+  return S.players[(S.turn + 1) % S.players.length];
+}
+function renderTurn(){
+  $('turn-name').textContent = currentPlayer();
+  $('turn-next').textContent = S.players.length > 1 ? ('بعده: ' + nextPlayerName()) : '';
+  $('turn-round').textContent = 'الدور رقم ' + (S.history.length + 1);
+  show('scr-turn');
+}
+
+/* ==========================================================================
+   10) CHALLENGE
+   ========================================================================== */
+var T = null;   /* timer */
+var R = null;   /* reps */
+
+function drawChallenge(){
+  var type = nextType();
+  if (!type) { return; }
+  var item = takeFrom(type);
+  var text, warning = '', orig = '', parsed;
+
+  if (type === 'physical'){
+    parsed = parseChallenge(item.raw);
+    text = item.ar;
+    orig = item.raw;
+  } else if (type === 'performance'){
+    parsed = parseChallenge(item);
+    text = item;
+  } else {
+    parsed = {kind:'free'};
+    text = item.text;
+    warning = item.warning || '';
+  }
+
+  S.current = {
+    type: type, text: text, orig: orig, warning: warning, parsed: parsed,
+    player: currentPlayer()
+  };
+  save();
+  renderChallenge();
+}
+
+function renderChallenge(){
+  var c = S.current;
+  var badge = $('ch-badge');
+  badge.className = 'badge ' + c.type;
+  badge.textContent = TYPE_LABEL[c.type] || 'تحدي';
+  $('ch-player').textContent = c.player;
+  $('ch-text').textContent = c.text;
+
+  var warn = $('ch-warning');
+  if (c.warning){ warn.textContent = c.warning; warn.hidden = false; } else { warn.hidden = true; warn.textContent = ''; }
+
+  var orig = $('ch-orig');
+  if (c.orig){ orig.textContent = c.orig; orig.hidden = false; } else { orig.hidden = true; orig.textContent = ''; }
+
+  /* reset modules */
+  $('mod-timer').hidden = true; $('mod-reps').hidden = true; $('mod-free').hidden = true;
+  $('ctrl-row').hidden = true; $('btn-tap').hidden = true;
+  $('btn-tap').classList.remove('done');
+  $('btn-tap').textContent = 'اضغط بعد كل تكرار';
+  $('btn-main').textContent = 'ابدأ';
+  $('btn-pause').hidden = true;
+  $('btn-finish').textContent = 'خلّصت التحدي';
+  $('btn-finish').className = 'btn btn-ghost btn-lg';
+  T = null; R = null;
+
+  if (c.parsed.kind === 'time'){
+    T = {mode:'down', total:c.parsed.seconds, elapsed:0, running:false, startedAt:0, id:null, done:false};
+    $('mod-timer').hidden = false;
+    $('ctrl-row').hidden = false;
+    $('timer-digits').classList.remove('finished');
+    $('timer-state').textContent = 'الوقت: ' + fmtClock(c.parsed.seconds);
+    renderTimer();
+  } else if (c.parsed.kind === 'reps'){
+    R = {count:0, target:c.parsed.count, per:c.parsed.per, done:false};
+    $('mod-reps').hidden = false;
+    $('btn-tap').hidden = false;
+    $('reps-target').textContent = c.parsed.count;
+    $('reps-state').textContent = c.parsed.per === 'arm' ? 'لكل دراع' : (c.parsed.per === 'leg' ? 'لكل رجل' : 'العدّ');
+    renderReps();
+  } else {
+    $('mod-free').hidden = false;
+    $('btn-finish').className = 'btn btn-accent btn-lg';
+  }
+  show('scr-challenge');
+}
+
+/* ---------- timer ---------- */
+function timerElapsed(){
+  if (!T) return 0;
+  return T.elapsed + (T.running ? (Date.now() - T.startedAt) / 1000 : 0);
+}
+function renderTimer(){
+  if (!T) return;
+  var e = timerElapsed();
+  var digits = $('timer-digits');
+  var bar = $('timer-bar');
+  if (T.mode === 'down'){
+    var left = Math.max(0, T.total - e);
+    digits.textContent = fmtClock(left);
+    bar.style.width = (T.total ? (left / T.total * 100) : 0) + '%';
+    if (T.done){
+      digits.classList.add('finished');
+      $('timer-state').textContent = 'الوقت خلص ✅';
+      $('btn-main').hidden = true;
+      $('btn-pause').hidden = true;
+      $('ctrl-row').hidden = true;
+      $('btn-finish').className = 'btn btn-accent btn-lg';
+    } else {
+      $('btn-main').hidden = false;
+      $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
+      $('btn-main').disabled = T.running;
+      $('btn-pause').hidden = !T.running;
+      $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'متوقف مؤقتًا' : 'اضغط ابدأ');
+    }
+  } else {
+    digits.textContent = fmtClock(e);
+    bar.parentNode.hidden = true;
+    $('btn-main').hidden = false;
+    $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
+    $('btn-main').disabled = T.running;
+    $('btn-pause').hidden = !T.running;
+    $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'متوقف مؤقتًا' : 'من غير وقت محدد');
+  }
+}
+function timerStart(){
+  if (!T || T.running || T.done) return;
+  T.running = true; T.startedAt = Date.now();
+  T.id = setInterval(timerTick, 100);
+  renderTimer();
+}
+function timerPause(){
+  if (!T || !T.running) return;
+  T.elapsed = timerElapsed(); T.running = false;
+  clearInterval(T.id); T.id = null;
+  renderTimer();
+}
+function timerStop(){
+  if (!T) return;
+  clearInterval(T.id); T.id = null; T.running = false;
+}
+function timerTick(){
+  if (!T) return;
+  if (T.mode === 'down' && timerElapsed() >= T.total){
+    T.elapsed = T.total; T.running = false; T.done = true;
+    clearInterval(T.id); T.id = null;
+    ringEnd();
+  }
+  renderTimer();
+}
+
+/* ---------- reps ---------- */
+function renderReps(){
+  if (!R) return;
+  $('reps-count').textContent = R.count;
+  $('reps-bar').style.width = (R.target ? (R.count / R.target * 100) : 0) + '%';
+  if (R.done){
+    $('reps-count').classList.add('finished');
+    $('btn-tap').classList.add('done');
+    $('btn-tap').textContent = 'تم ✅';
+    $('reps-state').textContent = 'خلصت العدّة';
+    $('btn-finish').className = 'btn btn-accent btn-lg';
+  } else {
+    $('reps-count').classList.remove('finished');
+    $('reps-state').textContent = (R.per === 'arm' ? 'لكل دراع · ' : (R.per === 'leg' ? 'لكل رجل · ' : '')) + (R.target - R.count) + ' فاضل';
+  }
+}
+function tapRep(){
+  if (!R || R.done) return;
+  R.count++;
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch(e){} }
+  if (R.count >= R.target){ R.count = R.target; R.done = true; ringEnd(); }
+  renderReps();
+}
+
+/* ---------- sounds ---------- */
+var AC = null;
+function beep(times){
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    AC = AC || new Ctx();
+    if (AC.state === 'suspended' && AC.resume) AC.resume();
+    for (var i=0;i<(times||3);i++){
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine';
+      o.frequency.value = (i % 2 === 0) ? 880 : 660;
+      var t0 = AC.currentTime + i * 0.3;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t0); o.stop(t0 + 0.26);
+    }
+  } catch(e){}
+}
+function ringEnd(){
+  beep(3);
+  if (navigator.vibrate) { try { navigator.vibrate([200,90,200,90,320]); } catch(e){} }
+}
+
+/* ==========================================================================
+   11) FINISH / NEXT / SKIP
+   ========================================================================== */
+function challengeDetail(c){
+  if (c.parsed.kind === 'time') return 'الوقت: ' + fmtClock(c.parsed.seconds);
+  if (c.parsed.kind === 'reps'){
+    var per = c.parsed.per === 'arm' ? ' لكل دراع' : (c.parsed.per === 'leg' ? ' لكل رجل' : '');
+    return c.parsed.count + ' تكرار' + per;
+  }
+  return '';
+}
+function finishChallenge(){
+  var c = S.current;
+  if (!c) return;
+  if (T) timerStop();
+  S.history.push({
+    p: c.player, type: c.type, text: c.text, detail: challengeDetail(c),
+    at: Date.now(), skipped: false
+  });
+  S.current = null;
+  save();
+  renderDone();
+}
+function renderDone(){
+  var last = S.history[S.history.length - 1];
+  $('done-who').textContent = last ? (last.p + ' — ' + (TYPE_LABEL[last.type] || 'تحدي')) : '';
+  $('done-next').textContent = nextPlayerName();
+  $('btn-next').textContent = S.players.length > 1 ? ('التالي: ' + nextPlayerName()) : 'التالي';
+  show('scr-done');
+}
+function goNext(){
+  S.turn = (S.turn + 1) % S.players.length;
+  save();
+  renderTurn();
+}
+function skipTurn(){
+  S.history.push({
+    p: currentPlayer(), type:'skip', text:'عدّى الدور', detail:'', at: Date.now(), skipped:true
+  });
+  save();
+  goNext();
+}
+
+/* ==========================================================================
+   12) HISTORY
+   ========================================================================== */
+function fmtWhen(ts){
+  var d = new Date(ts);
+  var h = d.getHours(), m = d.getMinutes();
+  var ampm = h >= 12 ? 'م' : 'ص';
+  h = h % 12; if (h === 0) h = 12;
+  return h + ':' + (m < 10 ? '0' + m : m) + ' ' + ampm;
+}
+function renderHistory(){
+  var counts = {};
+  S.players.forEach(function(p){ counts[p] = 0; });
+  S.history.forEach(function(h){ counts[h.p] = (counts[h.p] || 0) + 1; });
+
+  var fair = $('fairness');
+  fair.innerHTML = '';
+  S.players.forEach(function(p){
+    var row = document.createElement('div');
+    row.className = 'fair-row';
+    var n = document.createElement('span'); n.className = 'fair-name'; n.textContent = p;
+    var c = document.createElement('span'); c.className = 'fair-count'; c.textContent = counts[p] + ' دور';
+    row.appendChild(n); row.appendChild(c);
+    fair.appendChild(row);
+  });
+
+  var ul = $('history-list');
+  ul.innerHTML = '';
+  if (!S.history.length){
+    var li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'لسه مفيش أدوار.';
+    ul.appendChild(li);
+    return;
+  }
+  S.history.slice().reverse().forEach(function(h){
+    var li = document.createElement('li');
+    var top = document.createElement('div'); top.className = 'h-top';
+    var dot = document.createElement('i'); dot.className = 'dot';
+    dot.style.background = h.type === 'physical' ? 'var(--physical)'
+      : h.type === 'performance' ? 'var(--performance)'
+      : h.type === 'dare' ? 'var(--dare)' : 'var(--muted)';
+    var who = document.createElement('span'); who.textContent = h.p;
+    var when = document.createElement('span'); when.className = 'h-when'; when.textContent = fmtWhen(h.at);
+    top.appendChild(dot); top.appendChild(who); top.appendChild(when);
+
+    var txt = document.createElement('div'); txt.className = 'h-text';
+    var label = h.skipped ? 'عدّى الدور' : (TYPE_LABEL[h.type] || '');
+    txt.textContent = label + (h.detail ? ' · ' + h.detail : '') + (h.text && !h.skipped ? ' · ' + h.text : '');
+
+    li.appendChild(top); li.appendChild(txt);
+    ul.appendChild(li);
+  });
+}
+
+/* ==========================================================================
+   13) SESSION CONTROL
+   ========================================================================== */
+var wakeLock = null;
+function keepAwake(){
+  try {
+    if ('wakeLock' in navigator && !wakeLock){
+      navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; }).catch(function(){});
+    }
+  } catch(e){}
+}
+function startGame(){
+  if (S.players.length < 2) return;
+  resetSession();
+  save();
+  keepAwake();
+  renderTurn();
+}
+function newGame(){
+  resetSession();
+  save();
+  renderPlayers();
+  show('scr-setup');
+}
+function editPlayers(){
+  renderPlayers();
+  show('scr-setup');
+}
+
+/* ==========================================================================
+   14) WIRING
+   ========================================================================== */
+$('btn-add').addEventListener('click', addPlayer);
+$('inp-name').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ e.preventDefault(); addPlayer(); }
+});
+$('btn-start').addEventListener('click', startGame);
+$('btn-draw').addEventListener('click', drawChallenge);
+$('btn-skip').addEventListener('click', skipTurn);
+$('btn-main').addEventListener('click', timerStart);
+$('btn-pause').addEventListener('click', timerPause);
+$('btn-finish').addEventListener('click', finishChallenge);
+$('btn-tap').addEventListener('click', tapRep);
+$('btn-next').addEventListener('click', goNext);
+$('btn-history').addEventListener('click', function(){ renderHistory(); show('scr-history'); });
+$('btn-back').addEventListener('click', function(){ renderTurn(); });
+$('btn-newgame').addEventListener('click', newGame);
+$('btn-edit-players').addEventListener('click', editPlayers);
+
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible') keepAwake();
+});
+
+/* ==========================================================================
+   15) BOOT
+   ========================================================================== */
+(function boot(){
+  var resumed = load();
+  renderPlayers();
+  if (resumed && S.players.length >= 2) renderTurn();
+  else show('scr-setup');
+})();
+</script>
+</body>
+</html>
