@@ -1955,6 +1955,7 @@ function renderVoteGuest(){
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'vote-card';
+    b.setAttribute('data-section', sc.id);
     var art = document.createElement('span');
     art.className = 'v-art';
     art.style.background = sc.art.img ? ('url(' + sc.art.img + ') center/cover') : sc.art.bg;

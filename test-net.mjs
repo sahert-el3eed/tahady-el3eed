@@ -4,9 +4,10 @@ import fs from 'node:fs';
 
 const DIR = '/downloads/tahady', PORT = 8795, SHOTS = DIR + '/shots-net';
 fs.mkdirSync(SHOTS, { recursive: true });
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: DIR, stdio: 'ignore' });
-await sleep(700);
-const ROOT = `http://127.0.0.1:${PORT}`;
+const BASE = process.env.BASE || '';
+const server = BASE ? { kill(){} } : spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: DIR, stdio: 'ignore' });
+await sleep(BASE ? 0 : 700);
+const ROOT = BASE || `http://127.0.0.1:${PORT}`;
 
 const out = { checks: {}, errors: [] };
 let host = null, guest = null;

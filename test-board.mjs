@@ -3,9 +3,10 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 const PORT = 8797, DIR = '/downloads/tahady', SHOTS = DIR + '/shots-board';
 fs.mkdirSync(SHOTS, { recursive: true });
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: DIR, stdio: 'ignore' });
-await sleep(600);
-const ROOT = `http://127.0.0.1:${PORT}`;
+const BASE = process.env.BASE || '';
+const server = BASE ? { kill(){} } : spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: DIR, stdio: 'ignore' });
+await sleep(BASE ? 0 : 600);
+const ROOT = BASE || `http://127.0.0.1:${PORT}`;
 const out = { checks: {}, errors: [] };
 let c;
 try {
