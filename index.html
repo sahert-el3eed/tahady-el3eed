@@ -167,7 +167,7 @@ h2{font-size:var(--fs-name)}
 .digits-of{font-size:clamp(20px,6vw,28px);font-weight:700;color:var(--muted)}
 
 /* done screen */
-.big-check{font-size:clamp(56px,18vw,84px);line-height:1}
+.big-check{font-size:clamp(56px,18vw,84px);line-height:1;color:var(--ok);font-weight:900}
 .done-title{font-size:clamp(26px,8vw,36px)}
 #done-next{color:var(--accent)}
 
@@ -195,7 +195,6 @@ h2{font-size:var(--fs-name)}
   <section class="screen active" id="scr-setup">
     <div class="pad scroll">
       <header class="hero">
-        <div class="logo">🎉</div>
         <h1>تحدي العيد</h1>
         <p class="sub">الموبايل بيلف على اللاعبين، وكل دور بيطلع تحدي عشوائي: تمرين، أو حاجة تعملها قدام الكل.</p>
       </header>
@@ -281,7 +280,7 @@ h2{font-size:var(--fs-name)}
   <!-- ============ DONE ============ -->
   <section class="screen" id="scr-done">
     <div class="pad center-col">
-      <div class="big-check">✅</div>
+      <div class="big-check">✓</div>
       <h2 class="done-title">التحدي خلص</h2>
       <p id="done-who" class="muted"></p>
       <p class="kicker" style="margin-top:18px">الدور الجاي على</p>
@@ -659,7 +658,7 @@ function renderTimer(){
     bar.style.width = (T.total ? (left / T.total * 100) : 0) + '%';
     if (T.done){
       digits.classList.add('finished');
-      $('timer-state').textContent = 'الوقت خلص ✅';
+      $('timer-state').textContent = 'الوقت خلص ✓';
       $('btn-main').hidden = true;
       $('btn-pause').hidden = true;
       $('ctrl-row').hidden = true;
@@ -715,7 +714,7 @@ function renderReps(){
   if (R.done){
     $('reps-count').classList.add('finished');
     $('btn-tap').classList.add('done');
-    $('btn-tap').textContent = 'تم ✅';
+    $('btn-tap').textContent = 'تم ✓';
     $('reps-state').textContent = 'خلصت العدّة';
     $('btn-finish').className = 'btn btn-accent btn-lg';
   } else {
