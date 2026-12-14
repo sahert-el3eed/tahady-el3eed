@@ -205,7 +205,8 @@ h2{font-size:var(--fs-name)}
   padding:14px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;
   color:var(--ink);font-family:var(--font-body);font-weight:800;font-size:var(--fs-body);text-align:right;cursor:pointer;
 }
-.vote-card .v-art{font-size:26px;line-height:1;opacity:.55}
+.vote-card .v-art{width:40px;height:40px;border-radius:8px;display:block;opacity:.85;border:1px solid var(--line)}
+.section-art.has-img{background-image:linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.25)),var(--art-bg);background-size:cover;background-position:center;image-rendering:pixelated}
 .vote-card .v-count{
   position:absolute;inset-inline-start:10px;inset-block-start:10px;background:var(--accent);color:var(--accent-ink);
   border-radius:999px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;
@@ -1364,7 +1365,7 @@ function renderVote(){
     b.setAttribute('data-section', sc.id);
     var art = document.createElement('span');
     art.className = 'v-art';
-    art.style.background = sc.art.bg;
+    art.style.background = sc.art.img ? ('url(' + sc.art.img + ') center/cover') : sc.art.bg;
     var nm = document.createElement('span');
     nm.textContent = sc.name;
     b.appendChild(art); b.appendChild(nm);
@@ -1435,7 +1436,14 @@ function renderVoteResult(){
    ========================================================================== */
 function renderSection(){
   var sc = sectionById(S.place) || SECTIONS[0];
-  $('section-art').style.setProperty('--art-bg', sc.art.bg);
+  var art = $('section-art');
+  if (sc.art.img){
+    art.style.setProperty('--art-bg', 'url(' + sc.art.img + ')');
+    art.classList.add('has-img');
+  } else {
+    art.style.setProperty('--art-bg', sc.art.bg);
+    art.classList.remove('has-img');
+  }
   $('section-name').textContent = sc.name;
   $('section-hint').textContent = 'الكلمات والتحديات من ' + sc.name + '. كل واحد عنده كابوي بتاعه.';
   show('scr-section');
