@@ -2765,6 +2765,11 @@ function gather(pc, ms){
   });
 }
 function baseUrl(){ return location.href.split('#')[0]; }
+/* لينك الغرفة: قصير ونضيف، من غير أي باراميترز زيادة */
+function roomUrl(code){
+  var path = location.pathname.replace(/index\.html$/, '');
+  return location.origin + path + '#room=' + code;
+}
 function showQr(text){
   var box = $('net-qr');
   box.innerHTML = '';
@@ -2881,7 +2886,7 @@ function netHostRoom(){
   show('scr-net');
   netShowHostUi(ROOM.code);
   netStatus('بنجهّز الغرفة…');
-  var url = baseUrl() + '#room=' + ROOM.code;
+  var url = roomUrl(ROOM.code);
   NET.joinUrl = url;
   showQr(url);
   $('net-qr').hidden = false;
