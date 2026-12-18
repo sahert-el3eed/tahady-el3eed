@@ -262,8 +262,8 @@ h2{font-size:var(--fs-name)}
 .st-p-head{clip-path:inset(15.9% 0 71.6% 0)}
 .st-p-body{clip-path:inset(28.4% 0 40.9% 0)}
 .st-p-legs{clip-path:inset(59.1% 0 0 0)}
-.st-head-item{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;display:none;image-rendering:pixelated}
-.statue.has-head .st-head-item{display:block}
+.st-head-item{position:absolute;left:50%;top:-3%;width:118%;height:21%;transform:translateX(-50%);background-repeat:no-repeat;background-size:contain;background-position:center bottom;display:none;image-rendering:pixelated}
+.statue.has-head .st-p-hat.on ~ .st-head-item{display:block}
 .statue.has-full .piece{background-image:var(--full-img),url(art/cowboy.png)}
 .round-banner{
   margin-top:12px;padding:14px;border-radius:var(--radius-sm);text-align:center;font-weight:800;
@@ -399,14 +399,15 @@ h2{font-size:var(--fs-name)}
 .statue.mini .st-stage{width:40px;height:88px}
 .statue.mini .piece{background-image:url(art/cowboy-mini.png);transition:none}
 .statue.mini.has-full .piece{background-image:var(--full-img),url(art/cowboy-mini.png)}
+.statue.has-head .piece.st-p-hat{background-image:none}
 /* hats colour his own hat until the drawn item art is there */
 .stk-gold .st-p-hat{filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.3)}
 .stk-black .st-p-hat{filter:brightness(.33) saturate(.35)}
 .stk-cap .st-p-hat{filter:hue-rotate(178deg) saturate(1.7) brightness(1.06)}
 .stk-crown .st-p-hat{filter:sepia(1) saturate(4) hue-rotate(6deg) brightness(1.55) contrast(1.1)}
-/* statue materials */
-.stk-silver .st-stage{filter:grayscale(1) brightness(1.5) contrast(1.06)}
-.stk-neon .st-stage{filter:brightness(.42) saturate(1.6) contrast(1.15) drop-shadow(0 0 4px rgba(76,194,255,.95)) drop-shadow(0 0 13px rgba(76,194,255,.6))}
+/* statue materials: his own drawn art is the look, just a soft glow on the neon */
+.stk-silver .st-stage{filter:drop-shadow(0 0 4px rgba(226,232,240,.22))}
+.stk-neon .st-stage{filter:drop-shadow(0 0 4px rgba(140,120,255,.5)) drop-shadow(0 0 10px rgba(90,200,255,.35))}
 /* his own item art drops in on top when the file is there */
 .shop-card .s-art{position:relative}
 .shop-card .s-img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
@@ -553,10 +554,11 @@ h2{font-size:var(--fs-name)}
       <div class="stage">
         <div class="statue" id="statue-main">
           <div class="st-stage">
-            <div class="piece st-p-hat" id="pc-hat"><div class="st-head-item"></div></div>
+            <div class="piece st-p-hat" id="pc-hat"></div>
             <div class="piece st-p-head" id="pc-head"></div>
             <div class="piece st-p-body" id="pc-body"></div>
             <div class="piece st-p-legs" id="pc-legs"></div>
+            <div class="st-head-item"></div>
           </div>
         </div>
       </div>
@@ -1507,9 +1509,10 @@ function statueHtml(it){
   var stStyle = FULL_ITEMS[id] ? ' style="--full-img:url(' + itemArt(id) + ')"' : '';
   var headStyle = HEAD_ITEMS[id] ? ' style="background-image:url(' + itemArt(id) + ')"' : '';
   return '<div class="statue mini ' + cls + head + full + '"><div class="st-stage"' + stStyle + '>' +
-    '<div class="piece st-p-hat on"><div class="st-head-item"' + headStyle + '></div></div>' +
+    '<div class="piece st-p-hat on"></div>' +
     '<div class="piece st-p-head on"></div><div class="piece st-p-body on"></div>' +
-    '<div class="piece st-p-legs on"></div></div></div>';
+    '<div class="piece st-p-legs on"></div>' +
+    '<div class="st-head-item"' + headStyle + '></div></div></div>';
 }
 function iconSvg(it){
   return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + it.icon + '</svg>';
