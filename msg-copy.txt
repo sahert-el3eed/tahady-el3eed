@@ -1,0 +1,20 @@
+Live: https://sahert-el3eed.github.io/tahady-el3eed/ (commit 3b28dae, verified on a 390x844 phone viewport against the deployed page, no console errors).
+
+1) The duration bug is fixed at the source. The card and the clock now come from the same parsed measure instead of the card using the raw text. Real draws from the live deck: "ثبات السكوات — دقيقة" with 1:00, "بلانك — دقيقة ونص" with 1:30, "تمرين الضغط — 15 تكرار". And the English that used to sit under a physical challenge ("Plank | 90 sec") is gone from the screen; it was leaking the raw deck line.
+
+2) Copy pass, same rules everywhere:
+- One word per thing: مساعدة (never تلميح), جولة for the word round, دور for a player's turn, فريق for a team, الكابوي for the character, الشوب for the shop.
+- Latin digits everywhere (٤ غلطات became 4 غلطات), and Egyptian wording: دقايق not دقائق, قدام الكل not أمام المجموعة.
+- Same punctuation style: buttons and labels carry no punctuation, sentences end with a period, and a dash separates the reveal ("كسبها أحمد — الكلمة كانت: …").
+- Entry screen: the two modes are now لعبة الفرق (كل فريق على موبايله بكود QR) and لعبة الموبايل الواحد (الموبايل بيلف على اللاعبين).
+- Challenge screen: اضغط «ابدأ» / العدّاد شغّال / العدّاد متوقف, وقّف مؤقتًا, خلّصت التحدي, معملتوش · من غير مساعدة.
+- Done screen: "خلص التحدي", "مساعدة جديدة: …", "مفيش مساعدة المرة دي", and when the room said no: "المجموعة قالت إنه معملوش — مفيش مساعدة".
+- Guess screen: "محدش عرفها في الجولة دي — الكلمة كانت: …", "الجولة خلصت", and empty states all start with "لسه مفيش مساعدات في الجولة دي".
+- Shop: chips are متلبس / معاك, actions اشتري / البس / شيله / فلوسك مش كفاية.
+- QR and join screens: فريق everywhere, "الاتصال اتقطع", "الشبكة مش سامحة بالاتصال هنا.", and the guest views say فريقك.
+
+3) The witness question now reaches the guest phones too. When the challenge phone asks the room, it sends the same question over the data channel: the guests' phones show a full screen "المجموعة تقرر / اسأل اللي حواليك / أحمد عمل التحدي؟" with the same chip ("الوقت لسه فاضل 1:12" or "فاضل 12 تكرار") and the same two buttons. Whichever phone answers first settles it: the guest sends the verdict, the challenge phone resolves the help once and broadcasts the result, every phone clears, and a second answer is ignored, so nothing is counted twice. The answering guest sees "اتبعت للمضيف…" and then comes back to the game with "المجموعة قالت: عملها ✓" or "معملها". Verified by driving the host and guest message paths against the live page: one help granted, one history entry, the second verdict dropped.
+
+Attached from the live page: the entry screen, the challenge card carrying its duration, the witness card on the challenge phone, the guest witness screen, and the shop. The guest screen was rendered by the live code from a host message (no second physical phone in the run); everything else is the real flow end to end.
+
+Deploy: pushed e286fbd..3b28dae with a throwaway deploy key, deleted it, and the repo's deploy keys page reads "There are no deploy keys for this repository". Local key files removed.

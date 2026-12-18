@@ -712,6 +712,7 @@ body::before{
     <div class="bottom">
       <button id="btn-guess-next" class="btn btn-accent btn-xl" hidden>التالي</button>
       <button id="btn-pass-guess" class="btn btn-ghost btn-lg" hidden>مش هخمن · الدور اللي بعده</button>
+      <button id="btn-exit-round" class="btn btn-ghost btn-sm" hidden>خروج من اللعبة</button>
     </div>
   </section>
 
@@ -2457,6 +2458,48 @@ function endTurn(){
     syncNet();
   }
 }
+/* خروج من اللعبة: بيقفل الجولة الحالية ويرجع لشاشة البداية،
+   وأي فريق متصل بيطلع معاه بدل ما يفضل معلّق. */
+var exitArmed = null;
+function resetExitButton(){
+  var b = $('btn-exit-round');
+  if (!b) return;
+  b.setAttribute('data-armed', '0');
+  b.textContent = 'خروج من اللعبة';
+}
+function exitGame(){
+  if (exitArmed){ clearTimeout(exitArmed); exitArmed = null; }
+  WITNESS.on = false;
+  if (NET.role === 'host' && NET.peers.length) broadcast({ t:'end' });
+  try { if (NET.dc && NET.dc.close) NET.dc.close(); } catch(e){}
+  NET.role = null; NET.peers = []; NET.dc = null; NET.connected = false;
+  resetSession();
+  S.current = null; S.lastHint = null; S.phase = 'entry';
+  save();
+  resetExitButton();
+  show('scr-entry');
+  toast('خرجت من اللعبة');
+}
+function tapExit(){
+  var b = $('btn-exit-round');
+  if (b.getAttribute('data-armed') === '1'){
+    exitGame();
+    return;
+  }
+  b.setAttribute('data-armed', '1');
+  b.textContent = 'متأكد؟ اضغط تاني';
+  if (exitArmed) clearTimeout(exitArmed);
+  exitArmed = setTimeout(resetExitButton, 4000);
+}
+function guestEnded(){
+  WITNESS.on = false;
+  resetSession();
+  S.current = null; S.lastHint = null; S.phase = 'entry';
+  NET.role = null; NET.peers = []; NET.connected = false;
+  save();
+  show('scr-entry');
+  toast('المضيف قفل اللعبة');
+}
 function nextRoundTurn(){
   var nx = nextAliveIndex(S.turn);
   if (nx >= 0) S.turn = nx;
@@ -2559,6 +2602,11 @@ function renderGuess(){
     btn.hidden = !S.guessMade;
     var nx = nextAliveIndex(S.turn);
     btn.textContent = lapComplete() ? 'الجولة خلصت' : ('التالي: ' + (nx >= 0 ? S.players[nx] : ''));
+  }
+  var eb = $('btn-exit-round');
+  if (eb){
+    if (eb.hidden){ resetExitButton(); }
+    eb.hidden = !r.done;
   }
   var pb = $('btn-pass-guess');
   if (pb){
@@ -2847,6 +2895,8 @@ function guestOnMessage(msg){
   if (msg.t === 'phase' && msg.phase === 'vote'){
     S.phase = 'vote';
     renderVoteGuest();
+  } else if (msg.t === 'end'){
+    guestEnded();
   } else if (msg.t === 'witness'){
     if (msg.on) guestShowWitness(msg);
     else guestWitnessOff(!!msg.yes);
@@ -2925,6 +2975,8 @@ function renderGuestPlay(){
   }).join('  ·  ');
   $('btn-guess-next').hidden = true;
   $('btn-pass-guess').hidden = !!r.done;
+  var geb = $('btn-exit-round');
+  if (geb){ if (geb.hidden) resetExitButton(); geb.hidden = !r.done; }
   $('inp-word').disabled = !!r.done;
   var banner = $('round-banner');
   if (r.done){
@@ -3043,6 +3095,7 @@ $('btn-guess-next').addEventListener('click', function(){
   }
 });
 $('btn-pass-guess').addEventListener('click', passGuess);
+$('btn-exit-round').addEventListener('click', tapExit);
 $('btn-skip-guess').addEventListener('click', passGuess);
 
 document.addEventListener('visibilitychange', function(){
