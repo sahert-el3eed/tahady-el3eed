@@ -59,6 +59,7 @@ body{
 
 .pad{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad);padding-top:8px}
 .pad.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#section-body{justify-content:center}
 #ch-body{margin:auto 0;display:flex;flex-direction:column;gap:var(--gap)}
 .center-col{justify-content:center;text-align:center;gap:6px}
 .bottom{
@@ -206,7 +207,21 @@ h2{font-size:var(--fs-name)}
   color:var(--ink);font-family:var(--font-body);font-weight:800;font-size:var(--fs-body);text-align:right;cursor:pointer;
 }
 .vote-card .v-art{width:40px;height:40px;border-radius:8px;display:block;opacity:.85;border:1px solid var(--line)}
-.section-art.has-img{background-image:linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.25)),var(--art-bg);background-size:cover;background-position:center;image-rendering:pixelated}
+.vote-card.has-art{
+  min-height:128px;padding:0;overflow:hidden;background-size:cover;background-position:center;
+  background-color:var(--surface-2);image-rendering:auto;
+}
+.vote-card.has-art .v-name{
+  position:relative;z-index:1;padding:9px 11px 10px;font-size:13.5px;line-height:1.25;
+  text-shadow:0 1px 4px rgba(0,0,0,.85);letter-spacing:.01em;
+}
+.vote-card.has-art .v-count{z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.vote-card .v-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.section-art.has-img{
+  background-image:var(--art-bg);background-size:cover;background-position:center;
+  image-rendering:auto;height:auto;aspect-ratio:16/9;min-height:0;
+}
+.section-art.has-img:after{display:none}
 .vote-card .v-count{
   position:absolute;inset-inline-start:10px;inset-block-start:10px;background:var(--accent);color:var(--accent-ink);
   border-radius:999px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;
@@ -1676,10 +1691,17 @@ function editPlayers(){
    16) SECTIONS  —  كل الأماكن وبياناتها في مكان واحد.
    art.bg هو الخلفية البكسلية المؤقتة لحد ما تيجي الصور الحقيقية.
    ========================================================================== */
+/* ==========================================================================
+   صورة القسم: حطّ الملف في فولدر art/ بنفس اسم القسم (art/<id>.jpg) وحط
+   img:'art/<id>.jpg' في art بتاع القسم. لو الاسم مكتوب جوه الصورة (زي ما هي
+   جاية) سيبها كده، والاسم اللي تحت الصورة بيتشال لوحده عشان ميتكررش.
+   لو صورة جاية من غير اسم: art:{ img:'...', title:false }.
+   ========================================================================== */
 var SECTIONS = [
   {
     id:'veg', name:'محل الخضار',
-    art:{ bg:'repeating-linear-gradient(0deg,#2f5d3a 0 16px,#264c30 16px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 10px,transparent 10px 30px)' },
+    art:{ bg:'repeating-linear-gradient(0deg,#2f5d3a 0 16px,#264c30 16px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 10px,transparent 10px 30px)',
+          img:'art/veg.jpg', title:true },
     words:[
       {w:'طماطم', hints:['حاجة بناكلها في الصيف','حمرا ومستديرة','بتحطها في السلطة']},
       {w:'خيار', hints:['طويل وأخضر','فيه مية كتير','بيتقطع في السلطة']},
@@ -1864,6 +1886,22 @@ function sectionById(id){
 /* ==========================================================================
    17) VOTE
    ========================================================================== */
+/* كارت التصويت: لو القسم ليه صورة، الصورة بتبقى خلفية الكارت وعليها تدرّج غامق
+   عشان اسم القسم يفضل مقروء. لو مفيش صورة، بيفضل الشكل القديم. */
+function paintVoteCard(b, artEl, nmEl, sc){
+  var img = sc.art && sc.art.img;
+  if (!img){
+    artEl.style.background = sc.art.bg;
+    return;
+  }
+  var titleInArt = sc.art.title !== false;
+  b.classList.add('has-art');
+  b.style.backgroundImage = (titleInArt ? '' : 'linear-gradient(to top,rgba(8,10,14,.95) 0%,rgba(8,10,14,.8) 32%,rgba(8,10,14,.15) 70%),') +
+    'url("' + img + '")';
+  artEl.style.display = 'none';
+  /* لو الاسم جوه الصورة، بنخفيه بصريًا بس (لسه مقروء لقارئ الشاشة) عشان ميتكررش */
+  nmEl.className = titleInArt ? 'v-sr' : 'v-name';
+}
 function voteCounts(){
   var c = {};
   SECTIONS.forEach(function(sc){ c[sc.id] = 0; });
@@ -1886,9 +1924,9 @@ function renderVote(){
     b.setAttribute('data-section', sc.id);
     var art = document.createElement('span');
     art.className = 'v-art';
-    art.style.background = sc.art.img ? ('url(' + sc.art.img + ') center/cover') : sc.art.bg;
     var nm = document.createElement('span');
     nm.textContent = sc.name;
+    paintVoteCard(b, art, nm, sc);
     b.appendChild(art); b.appendChild(nm);
     if (counts[sc.id] > 0){
       var c = document.createElement('span');
@@ -1965,7 +2003,9 @@ function renderSection(){
     art.style.setProperty('--art-bg', sc.art.bg);
     art.classList.remove('has-img');
   }
-  $('section-name').textContent = sc.name;
+  var nameInArt = !!(sc.art && sc.art.img) && sc.art.title !== false;
+  $('section-name').textContent = nameInArt ? '' : sc.name;
+  $('section-name').hidden = nameInArt;
   $('section-hint').textContent = 'الكلمات والتحديات من ' + sc.name + '. كل واحد عنده كابوي بتاعه.';
   show('scr-section');
   syncNet();
@@ -2380,9 +2420,9 @@ function renderVoteGuest(){
     b.setAttribute('data-section', sc.id);
     var art = document.createElement('span');
     art.className = 'v-art';
-    art.style.background = sc.art.img ? ('url(' + sc.art.img + ') center/cover') : sc.art.bg;
     var nm = document.createElement('span');
     nm.textContent = sc.name;
+    paintVoteCard(b, art, nm, sc);
     b.appendChild(art); b.appendChild(nm);
     if (counts[sc.id] > 0){
       var c = document.createElement('span');
