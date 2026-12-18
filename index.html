@@ -457,11 +457,12 @@ body::before{
 .sq{border-color:rgba(232,194,102,.2)}
 .key{border-color:rgba(232,194,102,.16)}
 .wallet-card,.shop-balance{border-color:rgba(232,194,102,.3)}
-.eid-greet{
-  margin:8px 0 0;display:inline-flex;align-items:center;gap:8px;
-  font-weight:900;font-size:var(--fs-body);color:var(--accent);
-}
-.eid-greet svg{width:17px;height:17px;flex:0 0 auto;opacity:.9}
+.eid-greet{margin:12px 0 0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.eid-greet .g-orn{width:60px;height:28px;color:var(--accent);filter:drop-shadow(0 0 6px rgba(232,194,102,.25))}
+.eid-greet span{font-weight:900;font-size:var(--fs-body);color:var(--accent);letter-spacing:.01em}
+/* the opening screen has no bottom bar: keep its content centred instead of hugging the top */
+#scr-entry .hero{margin-top:auto}
+#scr-entry .modes{margin-bottom:auto}
 
 /* the stage: ليلة العيد */
 .stage{
@@ -490,7 +491,7 @@ body::before{
     <div class="pad scroll">
       <header class="hero">
         <h1>تحدي العيد</h1>
-        <p class="eid-greet"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="greetMoon"><rect width="24" height="24" fill="#fff"/><circle cx="15.8" cy="9.4" r="8.2" fill="#000"/></mask></defs><circle cx="12" cy="12" r="9.4" fill="currentColor" mask="url(#greetMoon)"/></svg>عيد مبارك، وكل سنة وأنتم طيبين</p>
+        <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonA" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonA)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
         <p class="sub">الموبايل بيلف على اللاعبين، وكل دور بيطلع تحدي عشوائي: تمرين، أو حاجة تعملها قدام الكل.</p>
       </header>
       <div class="card">
@@ -514,7 +515,7 @@ body::before{
     <div class="pad scroll">
       <header class="hero">
         <h1>العيد</h1>
-        <p class="eid-greet"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="greetMoon2"><rect width="24" height="24" fill="#fff"/><circle cx="15.8" cy="9.4" r="8.2" fill="#000"/></mask></defs><circle cx="12" cy="12" r="9.4" fill="currentColor" mask="url(#greetMoon2)"/></svg>عيد مبارك، وكل سنة وأنتم طيبين</p>
+        <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonB" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonB)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
         <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل التمثال.</p>
       </header>
       <div class="modes">
