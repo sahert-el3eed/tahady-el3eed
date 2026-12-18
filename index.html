@@ -3011,6 +3011,8 @@ function hostHandleGuestGuess(msg, dc){
   } else {
     S.statues[slot] = Math.min(4, (S.statues[slot] || 0) + 1);
     sPlay('wrong');
+    /* غلطة من فريق على الموبايل: لو كل اللاعبين خرجوا، الكلمة بتتقفل هنا كمان */
+    if (S.players.every(function(_, i){ return isOut(i); })) closeRoundAllOut();
   }
   save();
   broadcastState();
