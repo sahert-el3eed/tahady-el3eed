@@ -408,7 +408,7 @@ h2{font-size:var(--fs-name)}
 
 /* toast */
 .toast{
-  position:fixed;left:50%;bottom:148px;transform:translate(-50%,10px);z-index:50;
+  position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);z-index:50;
   background:var(--ok);color:#04231a;font-weight:800;font-size:14px;
   padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);
   opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;
@@ -772,6 +772,7 @@ body::before{
     <div class="bottom">
       <button id="btn-draw" class="btn btn-accent btn-xl">اسحب التحدي</button>
       <button id="btn-skip" class="btn btn-ghost btn-sm">عدّي الدور</button>
+      <button id="btn-exit-turn" class="btn btn-ghost btn-sm">خروج من اللعبة</button>
     </div>
   </section>
 
@@ -1192,6 +1193,7 @@ function renderTurn(){
   $('turn-money').textContent = moneyOf(p);
   $('turn-next').textContent = S.players.length > 1 ? ('بعده: ' + nextPlayerName()) : '';
   $('turn-round').textContent = 'الدور رقم ' + (S.history.length + 1);
+  resetExitButton();
   var th = $('turn-hints');
   if (th){
     var rr = S.round;
@@ -2396,8 +2398,8 @@ function newRound(){
   }
   var idx = S.wordQueue.shift();
   S.round = { word: words[idx].w, allHints: words[idx].hints || [], hints: [], done:false, result:null, winner:null, reason:null };
-  /* الكابوي بيكمل مع اللعبة كلها مش مع الكلمة: الغلطة بتفضل محسوبة على اللاعب */
-  if (aliveIndexes().length === 0) S.statues = S.players.map(function(){ return 0; });
+  /* الكابوي بيتصفّر مع كل كلمة: الغلطات بتتجمع على نفس الكلمة لفة ورا لفة */
+  S.statues = S.players.map(function(){ return 0; });
   if (S.statues.length !== S.players.length){
     var keep = S.statues;
     S.statues = S.players.map(function(_, i){ return keep[i] || 0; });
@@ -2437,35 +2439,37 @@ function lapComplete(){
   var seen = S.lapSeen || [];
   return alive.every(function(i){ return seen.indexOf(i) >= 0; });
 }
-function closeRoundUnsolved(reason){
+/* الكلمة بتتقفل بس لما حد يعرفها، أو لما كل اللاعبين يخرجوا ومحدش عرفها */
+function closeRoundAllOut(){
   var r = S.round;
   if (!r || r.done) return;
-  r.done = true; r.result = 'lose'; r.winner = null; r.reason = reason || 'lap';
+  r.done = true; r.result = 'lose'; r.winner = null;
   sPlay('lose');
   save(); renderGuess(); syncNet();
 }
-/* الدور خلص من غير ما حد يعرف الكلمة: نقفل الكلمة لو اللفة كملت */
+/* الدور خلص من غير ما حد يعرف الكلمة:
+   الجولة بتفضل شغالة على نفس الكلمة، واللفة الجديدة بتبدأ من اللاعب اللي بعده. */
 function endTurn(){
   markLap();
   if (lapComplete()){
-    if (aliveIndexes().length === 0){
-      S.statues = S.players.map(function(){ return 0; });
-      toast('الكل خرج — الكابوي بتاع الكل رجع من الأول');
-    }
-    closeRoundUnsolved('lap');
-  } else {
+    S.lapSeen = [];
     advanceTurn();
     syncNet();
+    toast('لفة جديدة على نفس الكلمة');
+    return;
   }
+  advanceTurn();
+  syncNet();
 }
 /* خروج من اللعبة: بيقفل الجولة الحالية ويرجع لشاشة البداية،
    وأي فريق متصل بيطلع معاه بدل ما يفضل معلّق. */
 var exitArmed = null;
 function resetExitButton(){
-  var b = $('btn-exit-round');
-  if (!b) return;
-  b.setAttribute('data-armed', '0');
-  b.textContent = 'خروج من اللعبة';
+  [$('btn-exit-round'), $('btn-exit-turn')].forEach(function(b){
+    if (!b) return;
+    b.setAttribute('data-armed', '0');
+    b.textContent = 'خروج من اللعبة';
+  });
 }
 function exitGame(){
   if (exitArmed){ clearTimeout(exitArmed); exitArmed = null; }
@@ -2480,12 +2484,13 @@ function exitGame(){
   show('scr-entry');
   toast('خرجت من اللعبة');
 }
-function tapExit(){
-  var b = $('btn-exit-round');
+function tapExit(btn){
+  var b = btn || $('btn-exit-round');
   if (b.getAttribute('data-armed') === '1'){
     exitGame();
     return;
   }
+  resetExitButton();
   b.setAttribute('data-armed', '1');
   b.textContent = 'متأكد؟ اضغط تاني';
   if (exitArmed) clearTimeout(exitArmed);
@@ -2587,7 +2592,7 @@ function renderGuess(){
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
       ? ('كسبها ' + r.winner + ' — الكلمة كانت: ' + r.word)
-      : ((r.reason === 'lap' ? 'محدش عرفها في الجولة دي — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
+      : ('محدش عرفها — الكلمة كانت: ' + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -2601,7 +2606,7 @@ function renderGuess(){
     banner.hidden = true;
     btn.hidden = !S.guessMade;
     var nx = nextAliveIndex(S.turn);
-    btn.textContent = lapComplete() ? 'الجولة خلصت' : ('التالي: ' + (nx >= 0 ? S.players[nx] : ''));
+    btn.textContent = 'التالي: ' + (nx >= 0 ? S.players[nx] : '');
   }
   var eb = $('btn-exit-round');
   if (eb){
@@ -2611,10 +2616,7 @@ function renderGuess(){
   var pb = $('btn-pass-guess');
   if (pb){
     pb.hidden = r.done || !!S.guessMade || NET.role === 'guest';
-    if (!pb.hidden){
-      var nx2 = nextAliveIndex(S.turn);
-      pb.textContent = lapComplete() ? 'مش هخمن · الجولة خلصت' : 'مش هخمن · الدور اللي بعده';
-    }
+    if (!pb.hidden){ pb.textContent = 'مش هخمن · الدور اللي بعده'; }
   }
   show('scr-guess');
 }
@@ -2648,8 +2650,7 @@ function guessWhole(){
   var figure = lk && LOOK_IDS[lk.id] ? 'الشخصية كملت' : 'الكابوي كمل';
   $('guess-msg').textContent = isOut(S.turn) ? ('الكلمة غلط — ' + figure + ' وخرجت من الجولة') : 'الكلمة غلط';
   if (S.players.every(function(_, i){ return isOut(i); })){
-    r.done = true; r.result = 'lose'; r.winner = null;
-    sPlay('lose');
+    closeRoundAllOut();
   }
   save();
   renderGuess();
@@ -2885,8 +2886,9 @@ function hostOnMessage(msg, dc){
     var pslot = msg.slot || 0;
     if (S.round && !S.round.done){
       markLap(pslot);
-      if (lapComplete()) closeRoundUnsolved('lap');
-      else { advanceTurn(); broadcastState(); }
+      if (lapComplete()) S.lapSeen = [];
+      advanceTurn();
+      broadcastState();
     }
   }
 }
@@ -2984,7 +2986,7 @@ function renderGuestPlay(){
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
       ? ('كسبها ' + r.winner + ' — الكلمة كانت: ' + r.word)
-      : ((r.reason === 'lap' ? 'محدش عرفها في الجولة دي — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
+      : ('محدش عرفها — الكلمة كانت: ' + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -3095,7 +3097,8 @@ $('btn-guess-next').addEventListener('click', function(){
   }
 });
 $('btn-pass-guess').addEventListener('click', passGuess);
-$('btn-exit-round').addEventListener('click', tapExit);
+$('btn-exit-round').addEventListener('click', function(){ tapExit(this); });
+$('btn-exit-turn').addEventListener('click', function(){ tapExit(this); });
 $('btn-skip-guess').addEventListener('click', passGuess);
 
 document.addEventListener('visibilitychange', function(){
