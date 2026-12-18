@@ -253,6 +253,14 @@ h2{font-size:var(--fs-name)}
 .stage .statue{min-height:0}
 .statue{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:120px}
 .st-stage{position:relative;width:80px;height:176px}
+.statue.has-look .st-stage{width:176px}
+.look-fill{
+  display:none;position:absolute;inset:0;background:var(--look-img) center bottom / contain no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--look-cut,100%) - 9%),transparent var(--look-cut,100%));
+  mask-image:linear-gradient(to bottom,#000 calc(var(--look-cut,100%) - 9%),transparent var(--look-cut,100%));
+}
+.has-look .piece{display:none}
+.has-look.show-look .look-fill{display:block}
 .statue .piece{
   position:absolute;inset:0;background-image:url(art/cowboy.png);background-repeat:no-repeat;background-size:100% 100%;
   image-rendering:pixelated;opacity:0;transition:opacity .2s ease;
@@ -351,6 +359,8 @@ h2{font-size:var(--fs-name)}
 }
 .shop-chip .chip-av{width:17px;height:17px;line-height:0;flex:0 0 auto}
 .shop-chip .chip-av svg{width:100%;height:100%;display:block;fill:currentColor}
+.avatar img,.shop-chip .chip-av img{width:84%;height:84%;object-fit:contain;display:block}
+.avatar.lg img{width:92%;height:92%}
 .shop-chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .shop-balance{
   flex:0 0 auto;
@@ -451,7 +461,7 @@ h2{font-size:var(--fs-name)}
     <div class="pad scroll">
       <header class="hero">
         <h1>العيد</h1>
-        <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل الكابوي.</p>
+        <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل التمثال.</p>
       </header>
       <div class="modes">
         <button id="btn-mode-qr" class="mode-btn primary">
@@ -563,10 +573,11 @@ h2{font-size:var(--fs-name)}
             <div class="piece st-p-body" id="pc-body"></div>
             <div class="piece st-p-legs" id="pc-legs"></div>
             <div class="st-head-item"></div>
+            <div class="look-fill" aria-hidden="true"></div>
           </div>
         </div>
       </div>
-      <p class="tiny" style="text-align:center">٤ غلطات = الكابوي يكمل</p>
+      <p id="statue-caption" class="tiny" style="text-align:center">٤ غلطات = الكابوي يكمل</p>
       <div class="row" style="margin-top:12px">
         <input id="inp-word" class="input" type="text" placeholder="أو اكتب الكلمة كلها" autocomplete="off" autocapitalize="off">
         <button id="btn-guess-word" class="btn btn-ghost btn-sq">خمّن</button>
@@ -998,7 +1009,7 @@ function renderTurn(){
   var av = $('turn-avatar');
   if (lk){
     av.hidden = false;
-    av.innerHTML = iconSvg(lk);
+    av.innerHTML = lookBadge(lk);
     av.setAttribute('style', avatarStyle(lk));
   } else {
     av.hidden = true;
@@ -1400,7 +1411,7 @@ function renderBoard(){
       nm.style.color = lk.color;
       avEl = document.createElement('span');
       avEl.className = 'avatar sm';
-      avEl.innerHTML = iconSvg(lk);
+      avEl.innerHTML = lookBadge(lk);
       avEl.setAttribute('style', avatarStyle(lk));
     }
     var money = document.createElement('span');
@@ -1505,7 +1516,11 @@ function toggleEquip(name, id){
 /* --- pieces for previews --- */
 var HEAD_ITEMS = {'st-gold':1,'st-black':1,'st-cap':1,'st-crown':1};
 var FULL_ITEMS = {'st-silver':1,'st-neon':1};
+var LOOK_IDS = {'lk-ninja':1,'lk-fire':1,'lk-star':1,'lk-king':1,'lk-alien':1};
+var LOOK_STEPS = [32, 55, 76];      /* how far down the figure each wrong answer reveals */
+var LOOK_FULL = 130;                /* past the bottom: the fade is off the figure */
 function itemArt(id){ return 'art/shop/' + id + '.png'; }
+function lookArt(id){ return id === 'lk-cowboy' ? 'art/cowboy.png' : 'art/shop/' + id + '.png'; }
 function statueHtml(it){
   var id = (it && it.id) || '', cls = (it && it.cls) || '';
   var head = HEAD_ITEMS[id] ? ' has-head' : '';
@@ -1518,7 +1533,8 @@ function statueHtml(it){
     '<div class="piece st-p-legs on"></div>' +
     '<div class="st-head-item"' + headStyle + '></div></div></div>';
 }
-function iconSvg(it){
+function lookBadge(it){
+  if (it.slot === 'look') return '<img src="' + lookArt(it.id) + '" alt="">';
   return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + it.icon + '</svg>';
 }
 function avatarStyle(it){
@@ -1526,16 +1542,26 @@ function avatarStyle(it){
     ';background:color-mix(in srgb,' + it.color + ' 16%,var(--surface-2))';
 }
 function lookHtml(it, size){
-  return '<div class="avatar ' + (size || 'sm') + '" style="' + avatarStyle(it) + '">' + iconSvg(it) + '</div>';
+  return '<div class="avatar ' + (size || 'sm') + '" style="' + avatarStyle(it) + '">' + lookBadge(it) + '</div>';
 }
-function applyStatue(el, name){
+function applyStatue(el, name, wrongs){
   if (!el) return;
   var mini = el.classList.contains('mini');
+  var look = lookItem(name);
+  var isLook = !!(look && LOOK_IDS[look.id]);
+  var stage = el.querySelector('.st-stage');
+  var caption = $('statue-caption');
+  if (caption) caption.textContent = isLook ? '٤ غلطات = الشخصية تكمل' : '٤ غلطات = الكابوي يكمل';
+  if (isLook && stage){
+    el.className = 'statue' + (mini ? ' mini' : '') + ' has-look' + (wrongs > 0 ? ' show-look' : '');
+    stage.style.setProperty('--look-img', 'url(' + lookArt(look.id) + ')');
+    stage.style.setProperty('--look-cut', (wrongs >= 4 ? LOOK_FULL : wrongs > 0 ? LOOK_STEPS[wrongs - 1] : 0) + '%');
+    return;
+  }
   var it = equippedItem(name, 'statue');
   var id = (it && it.id) || '';
   el.className = 'statue' + (mini ? ' mini' : '') + (it && it.cls ? ' ' + it.cls : '') +
     (HEAD_ITEMS[id] ? ' has-head' : '') + (FULL_ITEMS[id] ? ' has-full' : '');
-  var stage = el.querySelector('.st-stage');
   var head = el.querySelector('.st-head-item');
   if (stage) {
     if (FULL_ITEMS[id]) stage.style.setProperty('--full-img', 'url(' + itemArt(id) + ')');
@@ -1589,7 +1615,7 @@ function renderShop(){
     if (lk){
       var av = document.createElement('span');
       av.className = 'chip-av';
-      av.innerHTML = iconSvg(lk);
+      av.innerHTML = lookBadge(lk);
       av.style.color = lk.color;
       b.appendChild(av);
     }
@@ -1638,7 +1664,7 @@ function shopCard(name, it){
   var artImg = document.createElement('img');
   artImg.className = 's-img';
   artImg.alt = '';
-  artImg.src = itemArt(it.id);
+  artImg.src = (it.slot === 'look') ? lookArt(it.id) : itemArt(it.id);
   artImg.onload = function(){ art.classList.add('has-img'); };
   artImg.onerror = function(){ artImg.remove(); };
   art.appendChild(artImg);
@@ -2142,7 +2168,7 @@ function renderGuess(){
   $('pc-head').classList.toggle('on', st >= 2);
   $('pc-body').classList.toggle('on', st >= 3);
   $('pc-legs').classList.toggle('on', st >= 4);
-  applyStatue($('statue-main'), currentPlayer());
+  applyStatue($('statue-main'), currentPlayer(), st);
 
   $('players-state').textContent = S.players.map(function(p, i){
     return isOut(i) ? (p + ': خرج') : (p + ': ' + (S.statues[i] || 0) + '/4');
@@ -2200,7 +2226,9 @@ function guessWhole(){
   S.statues[S.turn] = Math.min(4, (S.statues[S.turn] || 0) + 1);
   sPlay('wrong');
   if (navigator.vibrate){ try { navigator.vibrate(60); } catch(e){} }
-  $('guess-msg').textContent = isOut(S.turn) ? 'الكلمة غلط — الكابوي كمل، خرجت من الجولة' : 'الكلمة غلط';
+  var lk = lookItem(currentPlayer());
+  var figure = lk && LOOK_IDS[lk.id] ? 'الشخصية كملت' : 'الكابوي كمل';
+  $('guess-msg').textContent = isOut(S.turn) ? 'الكلمة غلط، ' + figure + ' وخرجت من الجولة' : 'الكلمة غلط';
   if (S.players.every(function(_, i){ return isOut(i); })){
     r.done = true; r.result = 'lose'; r.winner = null;
     sPlay('lose');
@@ -2515,8 +2543,8 @@ function renderGuestPlay(){
       hb.appendChild(d);
     });
   }
-  applyStatue($('statue-main'), (S.players || [])[NET.slot] || '');
   var st = (S.statues && S.statues[NET.slot]) || 0;
+  applyStatue($('statue-main'), (S.players || [])[NET.slot] || '', st);
   $('pc-hat').classList.toggle('on', st >= 1);
   $('pc-head').classList.toggle('on', st >= 2);
   $('pc-body').classList.toggle('on', st >= 3);
