@@ -501,7 +501,7 @@ body::before{
       <header class="hero">
         <h1>تحدي العيد</h1>
         <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonA" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonA)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
-        <p class="sub">الموبايل بيلف على اللاعبين، وكل دور بيطلع تحدي عشوائي: تمرين، أو حاجة تعملها قدام الكل.</p>
+        <p class="sub">موبايل واحد بيلف على اللاعبين، وكل دور بيطلع تحدي: تمرين أو حاجة تعملها قدام الكل.</p>
       </header>
       <div class="card">
         <label class="label" for="inp-name">مين هيلعب؟</label>
@@ -523,21 +523,21 @@ body::before{
   <section class="screen" id="scr-entry">
     <div class="pad scroll">
       <header class="hero">
-        <h1>العيد</h1>
+        <h1>تحدي العيد</h1>
         <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonB" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonB)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
         <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل التمثال.</p>
       </header>
       <div class="modes">
         <button id="btn-mode-qr" class="mode-btn primary">
-          <span class="m-title">لعبة جديدة</span>
-          <span class="m-sub">كل تيم يلعب على موبايله بكود QR</span>
+          <span class="m-title">لعبة الفرق</span>
+          <span class="m-sub">كل فريق على موبايله بكود QR</span>
         </button>
         <button id="btn-mode-local" class="mode-btn">
-          <span class="m-title">العب على الموبايل ده</span>
-          <span class="m-sub">موبايل واحد بيلف على اللاعبين</span>
+          <span class="m-title">لعبة الموبايل الواحد</span>
+          <span class="m-sub">الموبايل بيلف على اللاعبين</span>
         </button>
       </div>
-      <p id="qr-note" class="hint" hidden>وضع التيمات بالـ QR لسه بيتظبط.</p>
+      <p id="qr-note" class="hint" hidden>وضع الفرق بالـ QR لسه بيتظبط.</p>
     </div>
   </section>
 
@@ -585,7 +585,7 @@ body::before{
   <!-- ============ NET (team mode) ============ -->
   <section class="screen" id="scr-net">
     <div class="topbar">
-      <span class="brand">لعبة تيمات</span>
+      <span class="brand">لعبة الفرق</span>
       <button id="btn-net-close" class="btn btn-ghost btn-sm">رجوع</button>
     </div>
     <div class="pad scroll">
@@ -702,7 +702,7 @@ body::before{
           </div>
         </div>
       </div>
-      <p id="statue-caption" class="tiny" style="text-align:center">٤ غلطات = الكابوي يكمل</p>
+      <p id="statue-caption" class="tiny" style="text-align:center">4 غلطات = الكابوي يكمل</p>
       <div class="row" style="margin-top:12px">
         <input id="inp-word" class="input" type="text" placeholder="أو اكتب الكلمة كلها" autocomplete="off" autocapitalize="off">
         <button id="btn-guess-word" class="btn btn-ghost btn-sq">خمّن</button>
@@ -712,6 +712,23 @@ body::before{
     <div class="bottom">
       <button id="btn-guess-next" class="btn btn-accent btn-xl" hidden>التالي</button>
       <button id="btn-pass-guess" class="btn btn-ghost btn-lg" hidden>مش هخمن · الدور اللي بعده</button>
+    </div>
+  </section>
+
+  <!-- ============ WITNESS (فرق: السؤال على موبايل كل فريق) ============ -->
+  <section class="screen" id="scr-witness">
+    <div class="topbar">
+      <span class="brand">المجموعة تقرر</span>
+    </div>
+    <div class="pad center-col">
+      <p class="kicker">اسأل اللي حواليك</p>
+      <h2 class="player-name" id="witness-ask">—</h2>
+      <p class="q-note" id="witness-note" hidden></p>
+      <p class="tiny" id="witness-state" hidden></p>
+    </div>
+    <div class="bottom">
+      <button id="btn-witness-yes" class="btn btn-accent btn-xl">أيوه عملها</button>
+      <button id="btn-witness-no" class="btn btn-ghost btn-lg">لأ، معملها</button>
     </div>
   </section>
 
@@ -786,7 +803,7 @@ body::before{
       </div>
 
       <div id="mod-free" class="module" hidden>
-        <p class="muted small" id="free-note">التحدي ده مفيهوش وقت محدد. خلّصه وبعدين اضغط «خلصت».</p>
+        <p class="muted small" id="free-note">التحدي ده مفيهوش وقت محدد. خلّصه وبعدين اضغط «خلّصت التحدي».</p>
       </div>
       <div id="q-panel" class="module q-panel" hidden>
         <p class="q-kicker">اسأل اللي حواليك</p>
@@ -804,7 +821,7 @@ body::before{
       <button id="btn-tap" class="btn btn-accent btn-tap" hidden>اضغط بعد كل تكرار</button>
       <div class="ctrl-row" id="ctrl-row" hidden>
         <button id="btn-main" class="btn btn-accent">ابدأ</button>
-        <button id="btn-pause" class="btn btn-ghost">إيقاف مؤقت</button>
+        <button id="btn-pause" class="btn btn-ghost">وقّف مؤقتًا</button>
       </div>
       <button id="btn-finish" class="btn btn-accent btn-lg">خلّصت التحدي</button>
       <button id="btn-give-up" class="btn btn-ghost btn-sm" hidden>معملتوش · من غير مساعدة</button>
@@ -815,7 +832,7 @@ body::before{
   <section class="screen" id="scr-done">
     <div class="pad center-col">
       <div class="big-check">✓</div>
-      <h2 class="done-title">التحدي خلص</h2>
+      <h2 class="done-title">خلص التحدي</h2>
       <p id="done-who" class="muted"></p>
       <p class="kicker" id="done-kicker" style="margin-top:18px">الدور الجاي على</p>
       <h2 id="done-next" class="player-name">—</h2>
@@ -871,40 +888,40 @@ var PHYSICAL = [
 
 /* تمثيل / أداء قدام المجموعة — 36 تحدي. */
 var PERFORMANCE = [
-  'المجموعة تختار لك شخصية تمثلها لمدة 5 دقائق.',
-  'اعمل خطاب انتخابي لإقناع أصحابك إنك لازم تبقى رئيس المجموعة.',
-  'ارتجل مشهد درامي مدته 3 دقائق باستخدام 5 كلمات عشوائية.',
+  'المجموعة تختار لك شخصية تمثلها لمدة 5 دقايق.',
+  'اعمل خطاب انتخابي تقنع بيه أصحابك إنك تبقى رئيس المجموعة.',
+  'ارتجل مشهد درامي مدته 3 دقايق باستخدام 5 كلمات عشوائية.',
   'اتكلم لمدة دقيقتين من غير استخدام حرف معين.',
-  'اعمل عرض مواهب مرتجل أمام الجميع.',
-  'اختار ثلاث أشخاص وظبطوا رقصة وخلي حد يحكم ولو أعلى من 5 أنتوا كده فزت.',
-  'غني أغنية كاملة بصوت عالي أمام المجموعة.',
+  'اعمل عرض مواهب مرتجل قدام الكل.',
+  'اختار 3 أشخاص وظبطوا رقصة، وخلي حد يحكم. لو جبتوا أعلى من 5 تبقوا كسبتوا.',
+  'غنّي أغنية كاملة بصوت عالي قدام الكل.',
   'اعمل مشهد اعتراف درامي لمدة دقيقتين.',
   'قلد مدرسك المفضل لمدة دقيقة.',
   'اعمل إعلان تلفزيوني عن منتج خيالي.',
-  'اتكلم بلهجة مختلفة لمدة 5 دقائق.',
+  'اتكلم بلهجة مختلفة لمدة 5 دقايق.',
   'اعمل نشرة أخبار عن حياتك الشخصية.',
   'مثّل إنك بتقدم برنامج مواهب.',
   'اعمل رقصة مرتجلة لمدة دقيقة.',
   'اشرح إزاي بتغسل أسنانك كأنك أستاذ جامعة.',
-  'اعمل خطاب انتخابي لإقناع المجموعة إنك تستحق تكون رئيس الفصل.',
+  'اعمل خطاب انتخابي تقنع بيه المجموعة إنك تستاهل تبقى رئيس الفصل.',
   'مثّل مشهد انفصال درامي مع كرسي.',
   'اعمل تقليد كوميدي لنفسك وأنت بتتعصب.',
   'احكي قصة حياتك كأنها فيلم رعب.',
-  'اعمل 60 ثانية Stand-up Comedy.',
+  'اعمل ستاند أب كوميدي لمدة 60 ثانية.',
   'قدم اعتذار رسمي للجمهور عن خسارتك في اللعبة.',
   'غنّي أغنية كاملة بدون موسيقى.',
   'اعمل خطاب اعتراف درامي عن أكبر غلطة عملتها.',
   'قلد نفسك وأنت بتحاول تكذب.',
-  'اعمل عرض Stand-up Comedy لمدة 3 دقائق.',
+  'اعمل عرض ستاند أب كوميدي لمدة 3 دقايق.',
   'مثّل مشهد بكاء درامي لمدة دقيقتين.',
-  'اتكلم بالفصحى لمدة 10 دقائق.',
+  'اتكلم بالفصحى لمدة 10 دقايق.',
   'اعمل إعلان عن نفسك كأنك منتج للبيع.',
   'مثّل مقابلة عمل وأنت بتجاوب إجابات غريبة.',
   'اشرح موقف محرج بأسلوب وثائقي.',
   'اعمل نشرة أخبار عن أغرب عاداتك.',
   'مثّل مشهد شرير في فيلم لمدة دقيقتين.',
   'ارتجل قصة باستخدام 10 كلمات عشوائية.',
-  'قدم خطاب تحفيزي عن موضوع تافه لمدة 3 دقائق.',
+  'قدم خطاب تحفيزي عن موضوع تافه لمدة 3 دقايق.',
   'اعمل تقليد صوتي لخمس شخصيات.',
   'مثّل مشهد كوميدي من تأليفك بدون تحضير.'
 ];
@@ -952,6 +969,28 @@ function parseChallenge(text){
   return {kind:'free'};
 }
 
+/* مقياس التحدي بالكلام: نفس الرقم اللي الساعة بتعدّه */
+function measureText(p){
+  if (!p) return '';
+  if (p.kind === 'time'){
+    var sec = p.seconds;
+    if (sec === 90) return 'دقيقة ونص';
+    if (sec === 30) return 'نص دقيقة';
+    if (sec % 60 === 0){
+      var m = sec / 60;
+      if (m === 1) return 'دقيقة';
+      if (m === 2) return 'دقيقتين';
+      if (m <= 10) return m + ' دقايق';
+      return m + ' دقيقة';
+    }
+    return sec + ' ثانية';
+  }
+  if (p.kind === 'reps'){
+    var per = p.per === 'arm' ? ' لكل دراع' : (p.per === 'leg' ? ' لكل رجل' : '');
+    return p.count + ' تكرار' + per;
+  }
+  return '';
+}
 function fmtClock(sec){
   sec = Math.max(0, Math.ceil(sec));
   var m = Math.floor(sec/60), s = sec % 60;
@@ -1109,7 +1148,7 @@ function renderPlayers(){
   $('btn-start').disabled = !enough;
   $('btn-start').textContent = S.history.length ? 'ابدأ من جديد' : 'ابدأ اللعبة';
   $('setup-hint').textContent = enough
-    ? ('جاهزين: ' + S.players.length + ' لاعب. ابدأ لما تحب.')
+    ? ('جاهزين: ' + S.players.length + ' لاعب · ابدأ لما تحب.')
     : 'لازم لاعبين على الأقل عشان تبدأ.';
 }
 function addPlayer(){
@@ -1159,7 +1198,7 @@ function renderTurn(){
     th.innerHTML = '';
     th.appendChild(hintsHead(hs.length, 'المساعدات اللي اتكسبت'));
     var hbox = document.createElement('div');
-    fillHints(hbox, hs, 'لسه مفيش مساعدات في الكلمة دي. أول تحدي يتعمل بيجيب مساعدة، وكل اللاعبين بيشوفوها هنا.', true);
+    fillHints(hbox, hs, 'لسه مفيش مساعدات في الجولة دي. أول تحدي يخلص بيجيب مساعدة، والكل بيشوفها هنا.', true);
     th.appendChild(hbox);
   }
   show('scr-turn');
@@ -1186,8 +1225,9 @@ function drawChallenge(){
     text = item;
   } else if (type === 'physical'){
     parsed = parseChallenge(item.raw);
-    text = item.ar;
-    orig = item.raw;
+    var m = measureText(parsed);
+    text = item.ar + (m ? ' — ' + m : '');
+    orig = '';
   } else if (type === 'performance'){
     parsed = parseChallenge(item);
     text = item;
@@ -1289,7 +1329,7 @@ function renderTimer(){
       $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
       $('btn-main').disabled = T.running;
       $('btn-pause').hidden = !T.running;
-      $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'متوقف مؤقتًا' : 'اضغط ابدأ');
+      $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'العدّاد متوقف' : 'اضغط «ابدأ»');
     }
   } else {
     digits.textContent = fmtClock(e);
@@ -1298,7 +1338,7 @@ function renderTimer(){
     $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
     $('btn-main').disabled = T.running;
     $('btn-pause').hidden = !T.running;
-    $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'متوقف مؤقتًا' : 'من غير وقت محدد');
+    $('timer-state').textContent = T.running ? 'العدّاد شغّال' : (e > 0 ? 'العدّاد متوقف' : 'من غير وقت محدد');
   }
 }
 function timerStart(){
@@ -1443,11 +1483,53 @@ function askDid(){
   if (note){ qn.textContent = note; qn.hidden = false; }
   else { qn.hidden = true; qn.textContent = ''; }
   $('q-panel').hidden = false;
+  WITNESS.on = true;
+  if (NET.role === 'host' && NET.peers.length){
+    broadcast({ t:'witness', on:true, ask: $('q-ask').textContent, note: note });
+  }
   sPlay('start');
 }
 function claimChallenge(){
   if (!S.current) return;
   askDid();
+}
+/* قرار المجموعة: أول إجابة تحسم، وسواء جايّة من المضيف أو من أي فريق،
+   نفس النتيجة تطلع على كل الموبايلات مرة واحدة. */
+var WITNESS = {on:false};
+function resolveWitness(yes){
+  if (!WITNESS.on) return;
+  WITNESS.on = false;
+  if (NET.role === 'host' && NET.peers.length){
+    broadcast({ t:'witness', on:false, yes: !!yes });
+  }
+  finishChallenge(!!yes);
+}
+function guestShowWitness(msg){
+  $('witness-ask').textContent = msg.ask || 'عمل التحدي؟';
+  var n = $('witness-note');
+  if (msg.note){ n.textContent = msg.note; n.hidden = false; }
+  else { n.hidden = true; n.textContent = ''; }
+  var st = $('witness-state');
+  st.hidden = true; st.textContent = '';
+  $('btn-witness-yes').disabled = false;
+  $('btn-witness-no').disabled = false;
+  show('scr-witness');
+}
+function guestWitnessAnswer(yes){
+  $('btn-witness-yes').disabled = true;
+  $('btn-witness-no').disabled = true;
+  var st = $('witness-state');
+  st.hidden = false;
+  st.textContent = 'اتبعت للمضيف…';
+  if (NET.dc && NET.dc.readyState === 'open'){
+    NET.dc.send(JSON.stringify({ t:'verdict', slot: NET.slot, yes: !!yes }));
+  }
+}
+function guestWitnessOff(yes){
+  if ($('scr-witness').classList.contains('active')){
+    toast(yes ? 'المجموعة قالت: عملها ✓' : 'المجموعة قالت: معملها');
+    renderGuestView();
+  }
 }
 /* الانسحاب: مفيش مساعدة، والتحدي بيتسجل إنه اتعملش */
 function giveUpChallenge(){
@@ -1469,6 +1551,10 @@ function challengeDetail(c){
 function finishChallenge(did, selfGive){
   var c = S.current;
   if (!c) return;
+  if (WITNESS.on){
+    WITNESS.on = false;
+    if (NET.role === 'host' && NET.peers.length) broadcast({ t:'witness', on:false });
+  }
   if (T) timerStop();
   var hint = did ? revealHint() : null;
   S.lastHint = hint;
@@ -1486,8 +1572,8 @@ function renderDone(){
   var last = S.history[S.history.length - 1];
   $('done-who').textContent = last ? (last.p + ' — ' + (TYPE_LABEL[last.type] || 'تحدي')) : '';
   $('done-kicker').textContent = S.lastHint
-    ? ('تلميح جديد: ' + S.lastHint)
-    : (last && last.did === false && !last.self ? 'المجموعة قالت إنه معملوش — مفيش تلميح' : 'مفيش تلميح المرة دي');
+    ? ('مساعدة جديدة: ' + S.lastHint)
+    : (last && last.did === false && !last.self ? 'المجموعة قالت إنه معملوش — مفيش مساعدة' : 'مفيش مساعدة المرة دي');
   $('done-next').textContent = currentPlayer();
   $('btn-next').textContent = 'خمّن الكلمة';
   show('scr-done');
@@ -1658,7 +1744,7 @@ var SHOP_ITEMS = [
   {id:'st-silver', slot:'statue', name:'تمثال فضي',   price:100, cls:'stk-silver'},
   {id:'st-neon',   slot:'statue', name:'تمثال نيون',  price:140, cls:'stk-neon'},
   /* ===== طلة اللاعب ===== */
-  {id:'lk-cowboy', slot:'look', name:'طلة الكاوبوي', price:40,  color:'#f4b942',
+  {id:'lk-cowboy', slot:'look', name:'طلة الكابوي', price:40,  color:'#f4b942',
    icon:'<path d="M2 17.4h20l-2.3-3.4H4.3z"/><path d="M7 14V7.2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V14z"/>'},
   {id:'lk-fire',   slot:'look', name:'طلة النار',    price:55,  color:'#ff7a3d',
    icon:'<path d="M12 2c2.6 3.4 5.6 5.7 5.6 9.4A5.6 5.6 0 0 1 12 17a5.6 5.6 0 0 1-5.6-5.6C6.4 9 8 7.5 9.3 6.3c.3 1.7 1 2.7 1.9 3.1C11.5 7.7 11.9 4.8 12 2z"/><path d="M12 11.8c1.1 1 1.7 1.8 1.7 2.7a1.7 1.7 0 1 1-3.4 0c0-.9.6-1.7 1.7-2.7z" opacity=".4"/>'},
@@ -1756,7 +1842,7 @@ function applyStatue(el, name, wrongs){
   var isLook = !!(look && LOOK_IDS[look.id]);
   var stage = el.querySelector('.st-stage');
   var caption = $('statue-caption');
-  if (caption) caption.textContent = isLook ? '٤ غلطات = الشخصية تكمل' : '٤ غلطات = الكابوي يكمل';
+  if (caption) caption.textContent = isLook ? '4 غلطات = الشخصية تكمل' : '4 غلطات = الكابوي يكمل';
   if (isLook && stage){
     el.className = 'statue' + (mini ? ' mini' : '') + ' has-look' + (wrongs > 0 ? ' show-look' : '');
     stage.style.setProperty('--look-img', 'url(' + lookArt(look.id) + ')');
@@ -1880,11 +1966,11 @@ function shopCard(name, it){
 
   var pr = document.createElement('div');
   pr.className = 's-price';
-  pr.textContent = isOwned ? (isEq ? 'ملبوس' : 'مشترى') : (it.price + ' فلوس');
+  pr.textContent = isOwned ? (isEq ? 'متلبس' : 'معاك') : (it.price + ' فلوس');
 
   var act = document.createElement('div');
   act.className = 's-btn';
-  act.textContent = isEq ? 'شيله' : (isOwned ? 'البس' : (bal >= it.price ? 'اشتري' : 'مش كفاية'));
+  act.textContent = isEq ? 'شيله' : (isOwned ? 'البس' : (bal >= it.price ? 'اشتري' : 'فلوسك مش كفاية'));
 
   card.appendChild(art); card.appendChild(nm); card.appendChild(pr); card.appendChild(act);
   card.addEventListener('click', function(){ shopTap(name, it); });
@@ -1899,7 +1985,7 @@ function shopTap(name, it){
   } else {
     var r = buyItem(name, it.id);
     if (r === 'bought'){ toast('اشتريته ✓'); sPlay('win'); }
-    else if (r === 'poor'){ toast('مش كفاية', true); sPlay('wrong'); }
+    else if (r === 'poor'){ toast('فلوسك مش كفاية', true); sPlay('wrong'); }
     else if (r === 'owned'){ toast('مشتريه خلاص'); }
   }
   renderShop();
@@ -2435,7 +2521,7 @@ function renderGuess(){
     d.className = 'sq';
     box.appendChild(d);
   }
-  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الكلمة دي. اعمل تحدي عشان تاخد مساعدة.');
+  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الجولة دي. اعمل تحدي عشان تاخد مساعدة.');
   var hh = $('hints-head'), hn = $('hints-n');
   if (hh){ hh.hidden = false; }
   if (hn){ hn.textContent = r.hints.length; }
@@ -2457,8 +2543,8 @@ function renderGuess(){
     banner.hidden = false;
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
-      ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
-      : ((r.reason === 'lap' ? 'خلصت اللفة ومحدش عرفها — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
+      ? ('كسبها ' + r.winner + ' — الكلمة كانت: ' + r.word)
+      : ((r.reason === 'lap' ? 'محدش عرفها في الجولة دي — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -2472,14 +2558,14 @@ function renderGuess(){
     banner.hidden = true;
     btn.hidden = !S.guessMade;
     var nx = nextAliveIndex(S.turn);
-    btn.textContent = lapComplete() ? 'خلصت اللفة' : ('التالي: ' + (nx >= 0 ? S.players[nx] : ''));
+    btn.textContent = lapComplete() ? 'الجولة خلصت' : ('التالي: ' + (nx >= 0 ? S.players[nx] : ''));
   }
   var pb = $('btn-pass-guess');
   if (pb){
     pb.hidden = r.done || !!S.guessMade || NET.role === 'guest';
     if (!pb.hidden){
       var nx2 = nextAliveIndex(S.turn);
-      pb.textContent = lapComplete() ? 'مش هخمن · خلصت اللفة' : 'مش هخمن · الدور اللي بعده';
+      pb.textContent = lapComplete() ? 'مش هخمن · الجولة خلصت' : 'مش هخمن · الدور اللي بعده';
     }
   }
   show('scr-guess');
@@ -2512,7 +2598,7 @@ function guessWhole(){
   if (navigator.vibrate){ try { navigator.vibrate(60); } catch(e){} }
   var lk = lookItem(currentPlayer());
   var figure = lk && LOOK_IDS[lk.id] ? 'الشخصية كملت' : 'الكابوي كمل';
-  $('guess-msg').textContent = isOut(S.turn) ? 'الكلمة غلط، ' + figure + ' وخرجت من الجولة' : 'الكلمة غلط';
+  $('guess-msg').textContent = isOut(S.turn) ? ('الكلمة غلط — ' + figure + ' وخرجت من الجولة') : 'الكلمة غلط';
   if (S.players.every(function(_, i){ return isOut(i); })){
     r.done = true; r.result = 'lose'; r.winner = null;
     sPlay('lose');
@@ -2641,7 +2727,7 @@ function wireChannel(dc, role){
   };
   dc.onclose = function(){
     NET.connected = false;
-    netStatus('الاتصال قطع');
+    netStatus('الاتصال اتقطع');
   };
 }
 function netStatus(txt){
@@ -2671,7 +2757,7 @@ async function netHostRoom(){
   save();
   show('scr-net');
   $('net-title').textContent = 'غرفة جديدة';
-  $('net-hint').textContent = 'خلي كل تيم يصوّر الكود ده بكاميرا الموبايل.';
+  $('net-hint').textContent = 'خلي كل فريق يصوّر الكود ده بكاميرا الموبايل.';
   $('net-qr').textContent = 'بجهّز الكود…';
   $('btn-net-start').hidden = true;
   var pc = new RTCPeerConnection({ iceServers: [] });
@@ -2683,15 +2769,15 @@ async function netHostRoom(){
   NET.pc = pc;
   var code = sdpPack(pc.localDescription.sdp, 'h' + Date.now().toString(36));
   NET.lastCode = code;
-  if (!code){ $('net-hint').textContent = 'الشبكة مش مساعدة على الاتصال هنا.'; return; }
+  if (!code){ $('net-hint').textContent = 'الشبكة مش سامحة بالاتصال هنا.'; return; }
   var url = baseUrl() + '#join=' + encodeURIComponent(code);
   showQr(url);
-  $('net-code').textContent = 'لو الكاميرا مش شغالة، افتح اللينك ده على موبايل التيم: ' + url;
+  $('net-code').textContent = 'لو الكاميرا مش شغالة، افتح اللينك ده على موبايل الفريق: ' + url;
   renderNetHostLobby();
 }
 function renderNetHostLobby(){
   var n = NET.peers.length;
-  $('net-title').textContent = n ? ('الغرفة جاهزة — ' + n + ' تيم متصل') : 'غرفة جديدة';
+  $('net-title').textContent = n ? ('الغرفة جاهزة — ' + n + ' فريق متصل') : 'غرفة جديدة';
   $('btn-net-start').hidden = n === 0;
 }
 async function netJoinRoom(code){
@@ -2731,11 +2817,11 @@ async function netAcceptAnswer(code){
 }
 function hostOnMessage(msg, dc){
   if (msg.t === 'hello'){
-    dc.__team = msg.team || ('تيم ' + Math.max(1, NET.peers.length));
+    dc.__team = msg.team || ('فريق ' + Math.max(1, NET.peers.length));
     if (S.players.indexOf(dc.__team) < 0){ S.players.push(dc.__team); save(); }
     dc.send(JSON.stringify({ t:'slot', slot: S.players.indexOf(dc.__team) }));
     renderNetHostLobby();
-    netStatus('تيم دخل: ' + dc.__team);
+    netStatus('فريق دخل: ' + dc.__team);
     if (S.phase === 'vote' || S.phase === 'play') broadcastState();
   } else if (msg.t === 'vote'){
     S.votes[msg.slot] = msg.place;
@@ -2745,6 +2831,8 @@ function hostOnMessage(msg, dc){
     renderVote();
   } else if (msg.t === 'guess'){
     hostHandleGuestGuess(msg, dc);
+  } else if (msg.t === 'verdict'){
+    resolveWitness(!!msg.yes);
   } else if (msg.t === 'pass'){
     var pslot = msg.slot || 0;
     if (S.round && !S.round.done){
@@ -2759,6 +2847,9 @@ function guestOnMessage(msg){
   if (msg.t === 'phase' && msg.phase === 'vote'){
     S.phase = 'vote';
     renderVoteGuest();
+  } else if (msg.t === 'witness'){
+    if (msg.on) guestShowWitness(msg);
+    else guestWitnessOff(!!msg.yes);
   } else if (msg.t === 'state'){
     S.phase = msg.phase; S.place = msg.place; S.round = msg.round;
     S.votes = msg.votes || []; S.voter = msg.voter || 0;
@@ -2779,7 +2870,7 @@ function renderVoteGuest(){
   $('vote-result').hidden = true;
   $('btn-vote-start').hidden = true;
   $('vote-turn').textContent = 'صوّت لمكان';
-  $('vote-progress').textContent = 'صوّت ' + S.voter + ' من ' + ((S.players || []).length || 1);
+  $('vote-progress').textContent = 'التصويت: ' + S.voter + ' من ' + ((S.players || []).length || 1);
   var counts = voteCounts();
   SECTIONS.forEach(function(sc){
     var b = document.createElement('button');
@@ -2811,7 +2902,7 @@ function renderVoteGuest(){
 function renderGuestPlay(){
   var r = S.round;
   if (!r) return;
-  $('guess-player').textContent = 'التيم بتاعك';
+  $('guess-player').textContent = 'فريقك';
   var box = $('word-squares');
   box.innerHTML = '';
   for (var i=0;i<r.word.length;i++){
@@ -2819,7 +2910,7 @@ function renderGuestPlay(){
     d.className = (r.word[i] === ' ') ? 'sq gap' : 'sq';
     box.appendChild(d);
   }
-  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الكلمة دي.');
+  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الجولة دي.');
   var hh = $('hints-head'), hn = $('hints-n');
   if (hh){ hh.hidden = false; }
   if (hn){ hn.textContent = (r.hints || []).length; }
@@ -2840,8 +2931,8 @@ function renderGuestPlay(){
     banner.hidden = false;
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
-      ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
-      : ((r.reason === 'lap' ? 'خلصت اللفة ومحدش عرفها — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
+      ? ('كسبها ' + r.winner + ' — الكلمة كانت: ' + r.word)
+      : ((r.reason === 'lap' ? 'محدش عرفها في الجولة دي — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -2860,7 +2951,7 @@ function hostHandleGuestGuess(msg, dc){
   if (!guess) return;
   var slot = msg.slot || 0;
   if (normWord(guess) === normWord(S.round.word)){
-    S.round.done = true; S.round.result = 'win'; S.round.winner = dc.__team || 'تيم';
+    S.round.done = true; S.round.result = 'win'; S.round.winner = dc.__team || 'فريق';
     addMoney(S.round.winner, WIN_PAYOUT);
     sPlay('win');
   } else {
@@ -2886,8 +2977,10 @@ $('btn-main').addEventListener('click', timerStart);
 $('btn-pause').addEventListener('click', timerPause);
 $('btn-finish').addEventListener('click', claimChallenge);
 $('btn-give-up').addEventListener('click', giveUpChallenge);
-$('btn-did-yes').addEventListener('click', function(){ finishChallenge(true); });
-$('btn-did-no').addEventListener('click', function(){ finishChallenge(false); });
+$('btn-did-yes').addEventListener('click', function(){ resolveWitness(true); });
+$('btn-did-no').addEventListener('click', function(){ resolveWitness(false); });
+$('btn-witness-yes').addEventListener('click', function(){ guestWitnessAnswer(true); });
+$('btn-witness-no').addEventListener('click', function(){ guestWitnessAnswer(false); });
 $('btn-tap').addEventListener('click', tapRep);
 Array.prototype.forEach.call(document.querySelectorAll('.snd-btn'), function(b){
   b.addEventListener('click', function(){
