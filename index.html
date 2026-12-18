@@ -3055,6 +3055,8 @@ function guestRoomFound(mq){
   $('net-title').textContent = 'دخلنا الغرفة ' + ROOM.code;
   $('net-hint').textContent = 'بنستنى المضيف يبدأ اللعبة.';
   $('net-qr').hidden = true;
+  $('net-join-box').hidden = true;
+  $('net-code-box').hidden = true;
   var cl = $('btn-copy-link');
   if (cl) cl.hidden = true;
   netStatus('متصل ✓');
