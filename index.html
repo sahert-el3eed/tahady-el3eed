@@ -335,6 +335,9 @@ h2{font-size:var(--fs-name)}
   min-height:120px;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700;
 }
 .net-qr svg{display:block;width:100%;height:auto}
+.net-code{background:var(--surface-2);border:1px solid rgba(232,194,102,.3);border-radius:var(--radius);padding:14px 8px;margin:12px auto;max-width:320px;text-align:center}
+.net-code-val{font-size:clamp(44px,13.5vw,60px);font-weight:900;letter-spacing:.2em;color:var(--accent);line-height:1.08;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.net-code-inp{width:100%;max-width:250px;margin:0 auto;display:block;direction:ltr;text-align:center;letter-spacing:.32em;font-size:30px;font-weight:900;text-transform:uppercase}
 .snd-btn.off{opacity:.45}
 .section-art{
   height:38vh;min-height:190px;border-radius:var(--radius);border:1px solid var(--line);
@@ -548,7 +551,11 @@ body::before{
       <div class="modes">
         <button id="btn-mode-qr" class="mode-btn primary">
           <span class="m-title">لعبة الفرق</span>
-          <span class="m-sub">كل فريق على موبايله بكود QR</span>
+          <span class="m-sub">اعمل غرفة وادّي الكود لباقي الموبايلات</span>
+        </button>
+        <button id="btn-mode-join" class="mode-btn">
+          <span class="m-title">ادخل بكود</span>
+          <span class="m-sub">معاك كود غرفة؟ اكتبه وادخل</span>
         </button>
         <button id="btn-mode-local" class="mode-btn">
           <span class="m-title">لعبة الموبايل الواحد</span>
@@ -608,6 +615,12 @@ body::before{
     </div>
     <div class="pad scroll">
       <p id="net-title" class="kicker" style="text-align:center">—</p>
+      <div id="net-code-box" class="net-code" hidden><div id="net-code-val" class="net-code-val">----</div></div>
+      <div id="net-join-box" hidden style="margin-top:10px">
+        <label class="tiny" for="inp-room" style="display:block;text-align:center;margin-bottom:8px">اكتب كود الغرفة (٤ حروف)</label>
+        <input id="inp-room" class="input net-code-inp" type="text" maxlength="4" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="----">
+        <button id="btn-room-join" class="btn btn-accent btn-lg" type="button" style="width:100%;margin-top:12px">دخول الغرفة</button>
+      </div>
       <div id="net-qr" class="net-qr"></div>
       <p id="net-hint" class="tiny" style="text-align:center"></p>
       <div id="net-status" class="round-banner" hidden></div>
@@ -2493,8 +2506,7 @@ function exitGame(){
   if (exitArmed){ clearTimeout(exitArmed); exitArmed = null; }
   WITNESS.on = false;
   if (NET.role === 'host' && NET.peers.length) broadcast({ t:'end' });
-  try { if (NET.dc && NET.dc.close) NET.dc.close(); } catch(e){}
-  NET.role = null; NET.peers = []; NET.dc = null; NET.connected = false;
+  setTimeout(netCloseAll, 120);
   resetSession();
   S.current = null; S.lastHint = null; S.phase = 'entry';
   save();
@@ -2518,7 +2530,7 @@ function guestEnded(){
   WITNESS.on = false;
   resetSession();
   S.current = null; S.lastHint = null; S.phase = 'entry';
-  NET.role = null; NET.peers = []; NET.connected = false;
+  netCloseAll();
   save();
   show('scr-entry');
   toast('المضيف قفل اللعبة');
@@ -2767,39 +2779,366 @@ function showQr(text){
     box.textContent = 'مش قادر أعمل الكود. استخدم اللينك المكتوب تحت.';
   }
 }
-function wireChannel(dc, role){
-  dc.onopen = function(){
-    NET.connected = true;
-    NET.dc = dc;
-    if (role === 'host'){ NET.peers.push(dc); }
-    netStatus('متصل ✓');
-    sPlay('win');
-    if (role === 'host'){
-      if (S.phase === 'vote') broadcast({ t:'phase', phase:'vote' });
-      renderNetHostLobby();
-    } else {
-      /* التيم يعرّف نفسه للمضيف عشان ياخد مكانه وفلوسه باسمه */
-      try {
-        dc.send(JSON.stringify({ t:'hello', team: (localStorage.getItem('tahady-team') || '') }));
-      } catch(e){}
-      $('net-title').textContent = 'متصل بالمضيف';
-      $('net-hint').textContent = 'استنى المضيف يبدأ.';
-      $('net-qr').innerHTML = '';
-      $('btn-copy-link').hidden = true;
-      show('scr-net');
+/* ==========================================================================
+   ROOM SIGNALLING — كود غرفة قصير عبر MQTT عام (بدون حساب ولا مفتاح)
+   المضيف بيفتح غرفة على بروكر عام باسم الكود، والضيف بيدخل بنفس الكود،
+   ورسايل اللعبة بتمشي على نفس الغرفة. مفيش QR كبير ولا SDP.
+   ========================================================================== */
+var MQ_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+var CODE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+var ROOM = { code:'', gid:'', conns:[], peers:{}, found:null, slotTimer:null, beat:null, alive:0, watch:null };
+
+function mqVarint(n){ var out=[]; do { var d=n%128; n=Math.floor(n/128); if(n>0) d|=128; out.push(d); } while(n>0); return out; }
+function mqU16(n){ return [(n>>8)&255, n&255]; }
+function mqUTF8(t){ return Array.prototype.slice.call(new TextEncoder().encode(t)); }
+function mqStr(t){ var b=mqUTF8(t); return mqU16(b.length).concat(b); }
+
+function Mq(url){
+  this.url = url; this.ws = null; this.ok = false; this.pid = 0;
+  this.buf = new Uint8Array(0); this.will = null; this.bye = false;
+  this.onopen = null; this.onclose = null; this.msg = null; this.timer = null;
+}
+Mq.prototype.connect = function(){
+  var self = this, ws;
+  try { ws = new WebSocket(this.url, 'mqtt'); } catch(e){ setTimeout(function(){ if (self.onclose) self.onclose(); }, 0); return; }
+  ws.binaryType = 'arraybuffer';
+  this.ws = ws;
+  ws.onopen = function(){
+    var flags = 0x02, payload = mqStr('th' + Math.random().toString(36).slice(2, 10));
+    if (self.will){ flags |= 0x04 | 0x20; payload = payload.concat(mqStr(self.will.topic), mqStr(self.will.payload)); }
+    var body = mqStr('MQTT').concat([4, flags, 0, 60], payload);
+    self._send([0x10].concat(mqVarint(body.length), body));
+  };
+  ws.onmessage = function(ev){ self._feed(new Uint8Array(ev.data)); };
+  ws.onclose = function(){ self._stop(); if (self.onclose) self.onclose(); };
+  ws.onerror = function(){};
+};
+Mq.prototype._stop = function(){ this.ok = false; if (this.timer){ clearInterval(this.timer); this.timer = null; } };
+Mq.prototype._send = function(bytes){ if (this.ws && this.ws.readyState === 1){ try { this.ws.send(new Uint8Array(bytes)); } catch(e){} } };
+Mq.prototype._feed = function(chunk){
+  var b = new Uint8Array(this.buf.length + chunk.length);
+  b.set(this.buf); b.set(chunk, this.buf.length); this.buf = b;
+  for(;;){
+    if (this.buf.length < 2) return;
+    var i = 1, mul = 1, len = 0, d = 0;
+    do { if (i >= this.buf.length) return; d = this.buf[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+    if (this.buf.length < i + len) return;
+    var head = this.buf[0], body = this.buf.slice(i, i + len);
+    this.buf = this.buf.slice(i + len);
+    this._packet(head >> 4, head & 15, body);
+  }
+};
+Mq.prototype._packet = function(type, flags, body){
+  var self = this;
+  if (type === 2){
+    if (body[1] === 0){
+      this.ok = true;
+      this.timer = setInterval(function(){ self._send([0xc0, 0]); }, 25000);
+      if (this.onopen) this.onopen();
+    } else if (this.onclose){ this.onclose(); }
+  } else if (type === 3){
+    var qos = (flags >> 1) & 3, p = 2, tl = (body[0] << 8) | body[1];
+    var topic = new TextDecoder().decode(body.slice(p, p + tl)); p += tl;
+    if (qos > 0) p += 2;
+    if (this.msg) this.msg(topic, new TextDecoder().decode(body.slice(p)), !!(flags & 1));
+  }
+};
+Mq.prototype.sub = function(topic){
+  var id = ++this.pid;
+  var body = mqU16(id).concat(mqStr(topic), [0]);
+  this._send([0x82].concat(mqVarint(body.length), body));
+};
+Mq.prototype.pub = function(topic, payload, retain){
+  var body = mqStr(topic).concat(mqUTF8(payload));
+  this._send([0x30 | (retain ? 1 : 0)].concat(mqVarint(body.length), body));
+};
+Mq.prototype.close = function(){
+  this.bye = true;
+  try { this._send([0xe0, 0]); } catch(e){}
+  try { if (this.ws) this.ws.close(); } catch(e){}
+  this._stop();
+};
+
+function newRoomCode(){
+  var s = '';
+  for (var i = 0; i < 4; i++) s += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length));
+  return s;
+}
+function cleanCode(v){ return String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[OI01]/g, '').slice(0, 4); }
+function roomTopic(leaf){ return 'tahady/v1/' + ROOM.code + '/' + leaf; }
+
+/* ---------- المضيف ---------- */
+function netHostRoom(){
+  NET.role = 'host';
+  NET.peers = [];
+  NET.dc = null;
+  NET.connected = false;
+  ROOM.peers = {};
+  ROOM.conns = [];
+  ROOM.code = newRoomCode();
+  if (!S.players || !S.players.length) S.players = ['المضيف'];
+  save();
+  show('scr-net');
+  netShowHostUi(ROOM.code);
+  netStatus('بنجهّز الغرفة…');
+  var url = baseUrl() + '#room=' + ROOM.code;
+  NET.joinUrl = url;
+  showQr(url);
+  $('net-qr').hidden = false;
+  var cl = $('btn-copy-link');
+  if (cl){ cl.hidden = false; cl.textContent = 'نسخ اللينك'; }
+  renderNetHostLobby();
+  MQ_BROKERS.forEach(function(burl){ hostConnectOne(burl); });
+  setTimeout(function(){
+    if (NET.role === 'host' && !ROOM.conns.length){
+      netStatus('مش قادرين نوصل بالسيرفر. اتأكد من النت وجرب تاني.');
     }
+  }, 9000);
+}
+/* المضيف بيحاول يرجع لوحده لو النت قطع */
+function hostConnectOne(burl){
+  if (NET.role !== 'host') return;
+  var mq = new Mq(burl);
+  mq.will = { topic: roomTopic('room'), payload: '{"open":false}' };
+  mq.onopen = function(){
+    mq.sub(roomTopic('h'));
+    if (ROOM.conns.indexOf(mq) < 0) ROOM.conns.push(mq);
+    roomBeat();
+    if (NET.role === 'host') netStatus('الغرفة شغالة ✓ — استنى الفرق تدخل');
   };
-  dc.onmessage = function(ev){
-    var msg = null;
-    try { msg = JSON.parse(ev.data); } catch(e){ return; }
-    if (role === 'host') hostOnMessage(msg, dc);
-    else guestOnMessage(msg);
+  mq.onclose = function(){
+    var k = ROOM.conns.indexOf(mq);
+    if (k >= 0) ROOM.conns.splice(k, 1);
+    if (!ROOM.conns.length && NET.role === 'host') netStatus('الاتصال بالسيرفر قطع — بنحاول نرجع…');
+    if (NET.role === 'host') setTimeout(function(){ hostConnectOne(burl); }, 4000);
   };
-  dc.onclose = function(){
-    NET.connected = false;
-    netStatus('الاتصال اتقطع');
+  mq.msg = function(topic, payload){ if (topic.slice(-2) === '/h') hostOnWire(payload); };
+  mq.connect();
+}
+/* إعلان الغرفة: بيتكرر كل شوية، عشان أي ضيف يدخل في أي لحظة يلاقيها */
+function roomBeatNow(){
+  if (!ROOM.code) return;
+  var payload = JSON.stringify({ open:true, ts:Date.now() });
+  ROOM.conns.forEach(function(mq){ if (mq.ok) mq.pub(roomTopic('room'), payload, false); });
+}
+function roomBeat(){
+  if (ROOM.beat) return;
+  roomBeatNow();
+  ROOM.beat = setInterval(roomBeatNow, 2000);
+}
+function hostPublish(data){
+  ROOM.conns.forEach(function(mq){ if (mq.ok) mq.pub(roomTopic('all'), data, false); });
+}
+function makeHostPeer(gid){
+  return {
+    id: gid, __team: '', readyState: 'open',
+    send: function(str){
+      var m = null;
+      try { m = JSON.parse(str); } catch(e){ return; }
+      m.to = gid;
+      hostPublish(JSON.stringify(m));
+    },
+    close: function(){ hostPeerGone(gid); }
   };
 }
+function hostOnWire(payload){
+  var msg = null;
+  try { msg = JSON.parse(payload); } catch(e){ return; }
+  if (msg.t === 'bye'){ hostPeerGone(msg.gid); return; }
+  var gid = msg.gid || 'anon';
+  var peer = ROOM.peers[gid];
+  if (!peer){
+    peer = makeHostPeer(gid);
+    ROOM.peers[gid] = peer;
+    NET.peers.push(peer);
+  }
+  hostOnMessage(msg, peer);
+}
+function hostPeerGone(gid){
+  var peer = ROOM.peers[gid];
+  if (!peer) return;
+  delete ROOM.peers[gid];
+  NET.peers = NET.peers.filter(function(x){ return x !== peer; });
+  renderNetHostLobby();
+  netStatus('فريق خرج' + (peer.__team ? (': ' + peer.__team) : ''));
+}
+
+/* ---------- الضيف ---------- */
+function netOpenJoin(){
+  NET.role = 'guest';
+  NET.connected = false;
+  NET.dc = null;
+  show('scr-net');
+  netShowJoinUi('');
+  $('net-title').textContent = 'ادخل بكود الغرفة';
+  $('net-hint').textContent = 'الكود ٤ حروف، خده من اللي عامل الغرفة.';
+}
+function netJoinRoom(code){
+  var c = cleanCode(code);
+  if (c.length !== 4){
+    show('scr-net');
+    netShowJoinUi(c);
+    $('net-title').textContent = 'ادخل بكود الغرفة';
+    netStatus('الكود لازم ٤ حروف');
+    return;
+  }
+  NET.role = 'guest';
+  NET.connected = false;
+  NET.dc = null;
+  NET.slot = 0;
+  ROOM.code = c;
+  ROOM.gid = 'g' + Math.random().toString(36).slice(2, 8);
+  ROOM.found = null;
+  show('scr-net');
+  netShowJoinUi(c);
+  $('net-title').textContent = 'بندور على الغرفة ' + c;
+  $('net-hint').textContent = '';
+  netStatus('بنحاول نوصل…');
+  guestTryBroker(0);
+}
+function guestTryBroker(idx){
+  if (NET.role !== 'guest') return;
+  if (idx >= MQ_BROKERS.length){ guestNoRoom(); return; }
+  var mq = new Mq(MQ_BROKERS[idx]);
+  mq.will = { topic: roomTopic('h'), payload: JSON.stringify({ t:'bye', gid:ROOM.gid }) };
+  var settled = false;
+  var t = setTimeout(function(){
+    if (settled) return;
+    settled = true;
+    mq.close();
+    guestTryBroker(idx + 1);
+  }, 3500);
+  mq.onopen = function(){ mq.sub(roomTopic('room')); mq.sub(roomTopic('all')); };
+  mq.msg = function(topic, payload){
+    if (topic.slice(-5) === '/room'){
+      var r = null;
+      try { r = JSON.parse(payload); } catch(e){ return; }
+      if (!r) return;
+      if (r.open){
+        ROOM.alive = Date.now();
+        if (ROOM.found) return;
+        ROOM.found = mq;
+        settled = true;
+        clearTimeout(t);
+        guestRoomFound(mq);
+      } else if (ROOM.found === mq){
+        guestHostLeft();
+      }
+    } else if (topic.slice(-4) === '/all'){
+      guestOnWire(payload);
+    }
+  };
+  mq.onclose = function(){
+    if (!settled){ settled = true; clearTimeout(t); guestTryBroker(idx + 1); return; }
+    if (ROOM.found === mq && !mq.bye) guestDropped();
+  };
+  mq.connect();
+}
+function guestRoomFound(mq){
+  ROOM.conns = [mq];
+  NET.connected = true;
+  NET.dc = {
+    readyState: 'open',
+    send: function(str){
+      var m = null;
+      try { m = JSON.parse(str); } catch(e){ return; }
+      m.gid = ROOM.gid;
+      mq.pub(roomTopic('h'), JSON.stringify(m), false);
+    },
+    close: function(){ mq.close(); }
+  };
+  $('net-title').textContent = 'دخلنا الغرفة ' + ROOM.code;
+  $('net-hint').textContent = 'بنستنى المضيف يبدأ اللعبة.';
+  $('net-qr').hidden = true;
+  var cl = $('btn-copy-link');
+  if (cl) cl.hidden = true;
+  netStatus('متصل ✓');
+  sPlay('win');
+  var team = '';
+  try { team = localStorage.getItem('tahady-team') || ''; } catch(e){}
+  NET.dc.send(JSON.stringify({ t:'hello', team: team }));
+  ROOM.alive = Date.now();
+  if (ROOM.watch) clearInterval(ROOM.watch);
+  ROOM.watch = setInterval(function(){
+    if (NET.role !== 'guest' || !ROOM.found) return;
+    if (Date.now() - ROOM.alive > 14000) guestHostLeft();
+  }, 3000);
+  if (ROOM.slotTimer) clearTimeout(ROOM.slotTimer);
+  ROOM.slotTimer = setTimeout(function(){
+    if (NET.role === 'guest' && !NET.slot) netStatus('الغرفة موجودة بس المضيف مش بيرد. جرب تدخل تاني.');
+  }, 6000);
+}
+function guestOnWire(payload){
+  var msg = null;
+  try { msg = JSON.parse(payload); } catch(e){ return; }
+  if (msg.to && msg.to !== ROOM.gid) return;
+  if (msg.t === 'slot' && ROOM.slotTimer){ clearTimeout(ROOM.slotTimer); ROOM.slotTimer = null; }
+  guestOnMessage(msg);
+}
+function guestNoRoom(){
+  NET.connected = false;
+  NET.dc = null;
+  $('net-title').textContent = 'مفيش غرفة بالكود ده';
+  $('net-hint').textContent = 'اتأكد من الكود وجرب تاني، أو خلي اللي عامل الغرفة يبعتلك اللينك.';
+  netStatus('مش لاقيين الغرفة ' + ROOM.code);
+  netShowJoinUi(ROOM.code);
+}
+function guestHostLeft(){
+  NET.connected = false;
+  NET.dc = null;
+  $('net-title').textContent = 'المضيف قفل الغرفة';
+  $('net-hint').textContent = 'ادخل بكود تاني، أو استنى المضيف يعمل غرفة جديدة.';
+  netStatus('الغرفة اتقفلت');
+  netShowJoinUi('');
+}
+function guestDropped(){
+  NET.connected = false;
+  NET.dc = null;
+  $('net-title').textContent = 'الاتصال قطع';
+  $('net-hint').textContent = 'ادخل بالكود تاني عشان تكمل.';
+  netStatus('الاتصال قطع');
+  netShowJoinUi(ROOM.code);
+}
+function netShowHostUi(code){
+  $('net-code-box').hidden = false;
+  $('net-code-val').textContent = code;
+  $('net-join-box').hidden = true;
+  $('net-qr').hidden = false;
+  $('net-title').textContent = 'كود الغرفة';
+  $('net-hint').textContent = 'اكتب الكود ده على الموبايل التاني، أو خلي حد يصوّر الـ QR.';
+}
+function netShowJoinUi(prefill){
+  $('net-code-box').hidden = true;
+  $('net-join-box').hidden = false;
+  $('net-qr').hidden = true;
+  $('net-qr').innerHTML = '';
+  var cl = $('btn-copy-link');
+  if (cl) cl.hidden = true;
+  var inp = $('inp-room');
+  if (inp && prefill !== undefined){ inp.value = prefill || ''; }
+}
+function netCloseAll(){
+  var conns = ROOM.conns.slice();
+  try {
+    if (ROOM.code && NET.role === 'host') conns.forEach(function(mq){ if (mq.ok) mq.pub(roomTopic('room'), JSON.stringify({ open:false }), false); });
+    if (ROOM.code && NET.role === 'guest') conns.forEach(function(mq){ if (mq.ok) mq.pub(roomTopic('h'), JSON.stringify({ t:'bye', gid:ROOM.gid }), false); });
+  } catch(e){}
+  if (ROOM.beat){ clearInterval(ROOM.beat); ROOM.beat = null; }
+  if (ROOM.watch){ clearInterval(ROOM.watch); ROOM.watch = null; }
+  setTimeout(function(){ conns.forEach(function(mq){ mq.close(); }); }, 200);
+  ROOM.conns = [];
+  ROOM.peers = {};
+  ROOM.code = '';
+  ROOM.found = null;
+  if (ROOM.slotTimer){ clearTimeout(ROOM.slotTimer); ROOM.slotTimer = null; }
+  NET.role = null;
+  NET.peers = [];
+  NET.dc = null;
+  NET.connected = false;
+  NET.pc = null;
+}
+window.addEventListener('pagehide', netCloseAll);
+
 function netStatus(txt){
   var b = $('net-status');
   b.hidden = false;
@@ -2807,8 +3146,7 @@ function netStatus(txt){
   b.textContent = txt;
 }
 function broadcast(msg){
-  var data = JSON.stringify(msg);
-  NET.peers.forEach(function(dc){ if (dc.readyState === 'open') dc.send(data); });
+  hostPublish(JSON.stringify(msg));
 }
 function syncNet(){
   if (NET.role === 'host' && NET.peers.length) broadcastState();
@@ -2819,33 +3157,6 @@ function broadcastState(){
     votes:S.votes, voter:S.voter, players:S.players, turn:S.turn, statues:S.statues,
     shop:S.shop
   });
-}
-async function netHostRoom(){
-  NET.role = 'host';
-  NET.peers = [];
-  if (!S.players || !S.players.length) S.players = ['المضيف'];
-  save();
-  show('scr-net');
-  $('net-title').textContent = 'غرفة جديدة';
-  $('net-hint').textContent = 'خلي كل فريق يصوّر الكود ده بكاميرا الموبايل.';
-  $('net-qr').textContent = 'بجهّز الكود…';
-  $('btn-net-start').hidden = true;
-  var pc = new RTCPeerConnection({ iceServers: [] });
-  var dc = pc.createDataChannel('game', { ordered: true });
-  wireChannel(dc, 'host');
-  var offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await gather(pc, 1800);
-  NET.pc = pc;
-  var code = sdpPack(pc.localDescription.sdp, 'h' + Date.now().toString(36));
-  NET.lastCode = code;
-  if (!code){ $('net-hint').textContent = 'الشبكة مش سامحة بالاتصال هنا.'; return; }
-  var url = baseUrl() + '#join=' + encodeURIComponent(code);
-  showQr(url);
-  NET.joinUrl = url;
-  var cl = $('btn-copy-link');
-  if (cl){ cl.hidden = false; cl.textContent = 'نسخ اللينك'; }
-  renderNetHostLobby();
 }
 /* نسخ لينك الفريق: زرار واحد وعلامة هادية بدل ما اللينك يتطبع على الشاشة */
 function legacyCopy(text){
@@ -2878,43 +3189,8 @@ function copyJoinLink(){
 }
 function renderNetHostLobby(){
   var n = NET.peers.length;
-  $('net-title').textContent = n ? ('الغرفة جاهزة — ' + n + ' فريق متصل') : 'غرفة جديدة';
+  $('net-title').textContent = n ? ('الغرفة جاهزة — ' + n + ' فريق متصل') : 'كود الغرفة';
   $('btn-net-start').hidden = n === 0;
-}
-async function netJoinRoom(code){
-  NET.role = 'guest';
-  show('scr-net');
-  $('net-title').textContent = 'بندخل الغرفة…';
-  $('net-hint').textContent = '';
-  $('btn-copy-link').hidden = true;
-  try {
-    var info = sdpUnpack(code);
-    var pc = new RTCPeerConnection({ iceServers: [] });
-    pc.ondatachannel = function(e){ wireChannel(e.channel, 'guest'); };
-    await pc.setRemoteDescription({ type:'offer', sdp:info.sdp });
-    var ans = await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    await gather(pc, 1800);
-    NET.pc = pc;
-    var out = sdpPack(pc.localDescription.sdp, info.id);
-    NET.answerCode = out;
-    var url = baseUrl() + '#ans=' + encodeURIComponent(out) + '&s=' + info.id;
-    showQr(url);
-    $('net-title').textContent = 'صوّر الكود ده عند المضيف';
-    $('net-hint').textContent = 'المضيف هيصوّر الكود ده بكاميرا الموبايل، وبعدها الاتصال يتم لوحده.';
-  } catch(e){
-    $('net-title').textContent = 'الكود مش مقروء';
-    $('net-hint').textContent = 'صوّر كود المضيف تاني. (' + (e && e.message ? e.message : 'خطأ') + ')';
-  }
-}
-async function netAcceptAnswer(code){
-  try {
-    var info = sdpUnpack(code);
-    await NET.pc.setRemoteDescription({ type:'answer', sdp: info.sdp });
-    netStatus('بيتم الاتصال…');
-  } catch(e){
-    netStatus('كود الرد مش مقروء');
-  }
 }
 function hostOnMessage(msg, dc){
   if (msg.t === 'hello'){
@@ -2923,7 +3199,7 @@ function hostOnMessage(msg, dc){
     dc.send(JSON.stringify({ t:'slot', slot: S.players.indexOf(dc.__team) }));
     renderNetHostLobby();
     netStatus('فريق دخل: ' + dc.__team);
-    if (S.phase === 'vote' || S.phase === 'play') broadcastState();
+    broadcastState();
   } else if (msg.t === 'vote'){
     S.votes[msg.slot] = msg.place;
     S.voter = Math.min((S.players || []).length, (S.voter || 0) + 1);
@@ -3124,18 +3400,27 @@ $('btn-mode-local').addEventListener('click', function(){
   resetSession(); S.phase = 'setup'; save(); renderPlayers(); show('scr-setup');
 });
 $('btn-mode-qr').addEventListener('click', function(){ netHostRoom(); });
+$('btn-mode-join').addEventListener('click', function(){ netOpenJoin(); });
+$('btn-room-join').addEventListener('click', function(){ joinFromInput(); });
+$('inp-room').addEventListener('input', function(){
+  var v = cleanCode(this.value);
+  if (this.value !== v) this.value = v;
+  if (v.length === 4) joinFromInput();
+});
+$('inp-room').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ e.preventDefault(); joinFromInput(); }
+});
 $('btn-net-close').addEventListener('click', function(){ show('scr-entry'); });
 $('btn-copy-link').addEventListener('click', copyJoinLink);
 $('btn-net-start').addEventListener('click', function(){
   startGame();
   broadcast({ t:'phase', phase:'vote' });
 });
-window.addEventListener('storage', function(e){
-  if (e.key === 'tahady-ans' && e.newValue){
-    var code = String(e.newValue).split('|')[0];
-    netAcceptAnswer(code);
-  }
-});
+function joinFromInput(){
+  var v = cleanCode($('inp-room').value);
+  if (v.length !== 4){ netStatus('الكود لازم ٤ حروف'); return; }
+  netJoinRoom(v);
+}
 $('btn-vote-start').addEventListener('click', renderSection);
 $('btn-section-start').addEventListener('click', startPlay);
 $('btn-guess-word').addEventListener('click', guessWhole);
@@ -3167,19 +3452,8 @@ document.addEventListener('visibilitychange', function(){
    15) BOOT
    ========================================================================== */
 function netBootFromHash(){
-  var h = location.hash || '';
-  var join = /#join=([^&]+)/.exec(h);
-  var ans = /#ans=([^&]+)/.exec(h);
-  if (join){ netJoinRoom(decodeURIComponent(join[1])); return true; }
-  if (ans){
-    try { localStorage.setItem('tahady-ans', decodeURIComponent(ans[1]) + '|' + Date.now()); } catch(e){}
-    show('scr-net');
-    $('net-title').textContent = 'الكود وصل للمضيف';
-    $('net-hint').textContent = 'ارجع للعبة على الموبايل ده.';
-    $('net-qr').innerHTML = '';
-    $('btn-net-start').hidden = true;
-    return true;
-  }
+  var m = /#room=([A-Za-z0-9]{1,8})/.exec(location.hash || '');
+  if (m){ netJoinRoom(cleanCode(m[1])); return true; }
   return false;
 }
 (function boot(){
