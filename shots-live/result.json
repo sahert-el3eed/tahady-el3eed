@@ -1,0 +1,411 @@
+{
+ "base": "https://sahert-el3eed.github.io/tahady-el3eed",
+ "checks": {
+  "player": "أحمد",
+  "buy-lk-ninja": {
+   "res": "bought",
+   "equipped": "lk-ninja",
+   "money": 2890
+  },
+  "lk-ninja-0": {
+   "statueClass": "statue has-look",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) -9%, rgba(0, 0, 0, 0) 0%)",
+   "stage": "176x176",
+   "fillBox": "0x0",
+   "img": "lk-ninja.png",
+   "piecesOn": 0,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-ninja-1": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-ninja.png",
+   "piecesOn": 1,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-ninja-2": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 46%, rgba(0, 0, 0, 0) 55%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-ninja.png",
+   "piecesOn": 2,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-ninja-3": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 67%, rgba(0, 0, 0, 0) 76%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-ninja.png",
+   "piecesOn": 3,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-ninja-4": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 121%, rgba(0, 0, 0, 0) 130%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-ninja.png",
+   "piecesOn": 4,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-ninja-msg": "",
+  "buy-lk-fire": {
+   "res": "bought",
+   "equipped": "lk-fire",
+   "money": 2835
+  },
+  "lk-fire-0": {
+   "statueClass": "statue has-look",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) -9%, rgba(0, 0, 0, 0) 0%)",
+   "stage": "176x176",
+   "fillBox": "0x0",
+   "img": "lk-fire.png",
+   "piecesOn": 0,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-fire-1": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-fire.png",
+   "piecesOn": 1,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-fire-2": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 46%, rgba(0, 0, 0, 0) 55%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-fire.png",
+   "piecesOn": 2,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-fire-3": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 67%, rgba(0, 0, 0, 0) 76%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-fire.png",
+   "piecesOn": 3,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-fire-4": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 121%, rgba(0, 0, 0, 0) 130%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-fire.png",
+   "piecesOn": 4,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-fire-msg": "",
+  "buy-lk-star": {
+   "res": "bought",
+   "equipped": "lk-star",
+   "money": 2765
+  },
+  "lk-star-0": {
+   "statueClass": "statue has-look",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) -9%, rgba(0, 0, 0, 0) 0%)",
+   "stage": "176x176",
+   "fillBox": "0x0",
+   "img": "lk-star.png",
+   "piecesOn": 0,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-star-1": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-star.png",
+   "piecesOn": 1,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-star-2": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 46%, rgba(0, 0, 0, 0) 55%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-star.png",
+   "piecesOn": 2,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-star-3": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 67%, rgba(0, 0, 0, 0) 76%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-star.png",
+   "piecesOn": 3,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-star-4": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 121%, rgba(0, 0, 0, 0) 130%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-star.png",
+   "piecesOn": 4,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-star-msg": "",
+  "buy-lk-king": {
+   "res": "bought",
+   "equipped": "lk-king",
+   "money": 2680
+  },
+  "lk-king-0": {
+   "statueClass": "statue has-look",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) -9%, rgba(0, 0, 0, 0) 0%)",
+   "stage": "176x176",
+   "fillBox": "0x0",
+   "img": "lk-king.png",
+   "piecesOn": 0,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-king-1": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-king.png",
+   "piecesOn": 1,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-king-2": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 46%, rgba(0, 0, 0, 0) 55%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-king.png",
+   "piecesOn": 2,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-king-3": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 67%, rgba(0, 0, 0, 0) 76%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-king.png",
+   "piecesOn": 3,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-king-4": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 121%, rgba(0, 0, 0, 0) 130%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-king.png",
+   "piecesOn": 4,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-king-msg": "",
+  "buy-lk-alien": {
+   "res": "bought",
+   "equipped": "lk-alien",
+   "money": 2550
+  },
+  "lk-alien-0": {
+   "statueClass": "statue has-look",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) -9%, rgba(0, 0, 0, 0) 0%)",
+   "stage": "176x176",
+   "fillBox": "0x0",
+   "img": "lk-alien.png",
+   "piecesOn": 0,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-alien-1": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-alien.png",
+   "piecesOn": 1,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-alien-2": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 46%, rgba(0, 0, 0, 0) 55%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-alien.png",
+   "piecesOn": 2,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-alien-3": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 67%, rgba(0, 0, 0, 0) 76%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-alien.png",
+   "piecesOn": 3,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-alien-4": {
+   "statueClass": "statue has-look show-look",
+   "fillDisplay": "block",
+   "mask": "linear-gradient(rgb(0, 0, 0) 121%, rgba(0, 0, 0, 0) 130%)",
+   "stage": "176x176",
+   "fillBox": "176x176",
+   "img": "lk-alien.png",
+   "piecesOn": 4,
+   "pieceDisplay": "none",
+   "caption": "٤ غلطات = الشخصية تكمل"
+  },
+  "lk-alien-msg": "",
+  "realGuess": {
+   "statues": [
+    1,
+    0,
+    0
+   ],
+   "msg": "الكلمة غلط",
+   "st": "statue has-look show-look"
+  },
+  "cowboySwitch": {
+   "look": null,
+   "statue": null
+  },
+  "cowboy-0": {
+   "statueClass": "statue",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "80x176",
+   "fillBox": "0x0",
+   "img": "lk-alien.png",
+   "piecesOn": 0,
+   "pieceDisplay": "block",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "cowboy-1": {
+   "statueClass": "statue",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "80x176",
+   "fillBox": "0x0",
+   "img": "lk-alien.png",
+   "piecesOn": 1,
+   "pieceDisplay": "block",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "cowboy-4": {
+   "statueClass": "statue",
+   "fillDisplay": "none",
+   "mask": "linear-gradient(rgb(0, 0, 0) 23%, rgba(0, 0, 0, 0) 32%)",
+   "stage": "80x176",
+   "fillBox": "0x0",
+   "img": "lk-alien.png",
+   "piecesOn": 4,
+   "pieceDisplay": "block",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "shopImgs": [
+   {
+    "id": "st-gold",
+    "img": "512x192"
+   },
+   {
+    "id": "st-black",
+    "img": "512x192"
+   },
+   {
+    "id": "st-cap",
+    "img": "512x192"
+   },
+   {
+    "id": "st-crown",
+    "img": "512x192"
+   },
+   {
+    "id": "st-silver",
+    "img": "512x1126"
+   },
+   {
+    "id": "st-neon",
+    "img": "512x1126"
+   },
+   {
+    "id": "lk-cowboy",
+    "img": "80x176"
+   },
+   {
+    "id": "lk-fire",
+    "img": "304x468"
+   },
+   {
+    "id": "lk-star",
+    "img": "263x362"
+   },
+   {
+    "id": "lk-king",
+    "img": "356x459"
+   },
+   {
+    "id": "lk-ninja",
+    "img": "254x476"
+   },
+   {
+    "id": "lk-alien",
+    "img": "152x465"
+   }
+  ],
+  "chipAvatars": [],
+  "turnAvatar": "none"
+ },
+ "errors": [],
+ "logs": []
+}

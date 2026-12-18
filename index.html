@@ -290,6 +290,12 @@ h2{font-size:var(--fs-name)}
   padding:10px 14px;font-weight:700;font-size:var(--fs-body);text-align:right;
 }
 .hint-empty{color:var(--muted);font-weight:600;font-size:var(--fs-small);text-align:center}
+.hints-head{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:var(--accent);font-weight:900;font-size:var(--fs-small)}
+.hints-head::after{content:'';flex:1;height:1px;background:var(--gold-line)}
+.hints-head .n{background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--gold-line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--accent)}
+.hints.tight{margin-top:6px}
+.hints.tight .hint-item{padding:8px 12px;font-size:var(--fs-small)}
+.turn-hints{margin-top:16px;width:100%}
 .board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .board li{
   display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
@@ -466,7 +472,7 @@ body::before{
 
 /* the stage: ليلة العيد */
 .stage{
-  position:relative;overflow:hidden;
+  position:relative;overflow:hidden;flex:0 0 auto;
   background:
     radial-gradient(120% 100% at 50% 120%, rgba(232,194,102,.20), rgba(232,194,102,0) 66%),
     radial-gradient(85% 72% at 50% -8%, rgba(46,124,136,.55), rgba(7,22,29,0) 72%),
@@ -618,6 +624,8 @@ body::before{
     </div>
     <div class="pad scroll">
       <div id="word-squares" class="word-squares"></div>
+      <div id="round-banner" class="round-banner" hidden></div>
+      <div id="hints-head" class="hints-head" hidden><span>المساعدات</span><span class="n" id="hints-n">0</span></div>
       <div id="hints" class="hints"></div>
       <p id="guess-msg" class="tiny" style="text-align:center;min-height:18px"></p>
       <div class="stage">
@@ -697,10 +705,10 @@ body::before{
         <button id="btn-guess-word" class="btn btn-ghost btn-sq">خمّن</button>
       </div>
       <p id="players-state" class="tiny" style="text-align:center;margin-top:10px"></p>
-      <div id="round-banner" class="round-banner" hidden></div>
     </div>
     <div class="bottom">
       <button id="btn-guess-next" class="btn btn-accent btn-xl" hidden>التالي</button>
+      <button id="btn-pass-guess" class="btn btn-ghost btn-lg" hidden>مش هخمن · الدور اللي بعده</button>
     </div>
   </section>
 
@@ -732,6 +740,7 @@ body::before{
       <h2 id="turn-name" class="player-name">—</h2>
       <p id="turn-next" class="muted"></p>
       <p id="turn-round" class="muted small"></p>
+      <div id="turn-hints" class="turn-hints"></div>
       <button id="btn-wallet" class="wallet-card" type="button">
         <i class="coin"></i>
         <span id="turn-money" class="w-num">0</span>
@@ -805,7 +814,8 @@ body::before{
       <h2 id="done-next" class="player-name">—</h2>
     </div>
     <div class="bottom">
-      <button id="btn-next" class="btn btn-accent btn-xl">التالي</button>
+      <button id="btn-next" class="btn btn-accent btn-xl">خمّن الكلمة</button>
+      <button id="btn-skip-guess" class="btn btn-ghost btn-lg">مش هخمن · الدور اللي بعده</button>
     </div>
   </section>
 
@@ -963,7 +973,8 @@ var S = {
   statues: [],
   wordQueue: null,
   wordQueuePlace: null,
-  guessMade: false
+  guessMade: false,
+  lapSeen: []
 };
 
 function $(id){ return document.getElementById(id); }
@@ -972,7 +983,8 @@ function save(){
     players:S.players, turn:S.turn, history:S.history,
     queues:S.queues, lastUsed:S.lastUsed,
     phase:S.phase, place:S.place, votes:S.votes, voter:S.voter,
-    round:S.round, statues:S.statues, wordQueue:S.wordQueue, wordQueuePlace:S.wordQueuePlace
+    round:S.round, statues:S.statues, wordQueue:S.wordQueue, wordQueuePlace:S.wordQueuePlace,
+    lapSeen:S.lapSeen
   })); } catch(e){}
 }
 function load(){
@@ -988,6 +1000,7 @@ function load(){
     S.votes = d.votes || []; S.voter = d.voter || 0;
     S.round = d.round || null; S.statues = d.statues || []; S.wordQueue = d.wordQueue || null;
     S.wordQueuePlace = d.wordQueuePlace || null;
+    S.lapSeen = d.lapSeen || [];
     return true;
   } catch(e){ return false; }
 }
@@ -1012,7 +1025,7 @@ function resetSession(){
   S.queues = {physical:[], performance:[], dare:[], place:[]};
   S.lastUsed = {physical:null, performance:null, dare:null, place:null};
   S.place = null; S.votes = []; S.voter = 0; S.round = null; S.statues = [];
-  S.wordQueue = null; S.wordQueuePlace = null; S.guessMade = false;
+  S.wordQueue = null; S.wordQueuePlace = null; S.guessMade = false; S.lapSeen = [];
 }
 
 /* ==========================================================================
@@ -1132,6 +1145,16 @@ function renderTurn(){
   $('turn-money').textContent = moneyOf(p);
   $('turn-next').textContent = S.players.length > 1 ? ('بعده: ' + nextPlayerName()) : '';
   $('turn-round').textContent = 'الدور رقم ' + (S.history.length + 1);
+  var th = $('turn-hints');
+  if (th){
+    var rr = S.round;
+    var hs = (rr && rr.hints) ? rr.hints : [];
+    th.innerHTML = '';
+    th.appendChild(hintsHead(hs.length, 'المساعدات اللي اتكسبت'));
+    var hbox = document.createElement('div');
+    fillHints(hbox, hs, 'لسه مفيش مساعدات في الكلمة دي. أول تحدي يتعمل بيجيب مساعدة، وكل اللاعبين بيشوفوها هنا.', true);
+    th.appendChild(hbox);
+  }
   show('scr-turn');
   syncNet();
 }
@@ -1429,6 +1452,25 @@ function skipTurn(){
   });
   save();
   goNext();
+}
+/* اللاعب بيختار: يخمن الكلمة، أو يعديها من غير تخمين (من غير ما يخسر حاجة) */
+function passGuess(){
+  var r = S.round;
+  if (!r || r.done || S.guessMade) return;
+  if (NET.role === 'guest'){
+    if (NET.dc && NET.dc.readyState === 'open'){
+      NET.dc.send(JSON.stringify({ t:'pass', slot: NET.slot }));
+      $('guess-msg').textContent = 'اتبعت للمضيف…';
+      $('btn-pass-guess').hidden = true;
+    }
+    return;
+  }
+  S.history.push({
+    p: currentPlayer(), type:'skip', text:'عدّى التخمين', detail:'', at: Date.now(), skipped:true
+  });
+  sPlay('click');
+  save();
+  endTurn();
 }
 
 /* ==========================================================================
@@ -2217,8 +2259,14 @@ function newRound(){
     S.wordQueuePlace = sc.id;
   }
   var idx = S.wordQueue.shift();
-  S.round = { word: words[idx].w, allHints: words[idx].hints || [], hints: [], done:false, result:null, winner:null };
-  S.statues = S.players.map(function(){ return 0; });
+  S.round = { word: words[idx].w, allHints: words[idx].hints || [], hints: [], done:false, result:null, winner:null, reason:null };
+  /* الكابوي بيكمل مع اللعبة كلها مش مع الكلمة: الغلطة بتفضل محسوبة على اللاعب */
+  if (aliveIndexes().length === 0) S.statues = S.players.map(function(){ return 0; });
+  if (S.statues.length !== S.players.length){
+    var keep = S.statues;
+    S.statues = S.players.map(function(_, i){ return keep[i] || 0; });
+  }
+  S.lapSeen = [];
   S.skipGuess = false;
   S.guessMade = false;
   save();
@@ -2232,6 +2280,82 @@ function revealHint(){
 }
 function currentStatue(){ return S.statues[S.turn] || 0; }
 function isOut(i){ return (S.statues[i] || 0) >= 4; }
+/* ---------- لفة واحدة بس لكل كلمة ---------- */
+function aliveIndexes(){
+  var out = [];
+  for (var i=0;i<S.players.length;i++) if (!isOut(i)) out.push(i);
+  return out;
+}
+function markLap(i){
+  if (!S.lapSeen) S.lapSeen = [];
+  var idx = (typeof i === 'number') ? i : S.turn;
+  if (S.lapSeen.indexOf(idx) < 0) S.lapSeen.push(idx);
+}
+function lapDone(i){
+  var seen = S.lapSeen || [];
+  return (typeof i === 'number') ? seen.indexOf(i) >= 0 : seen.indexOf(S.turn) >= 0;
+}
+function lapComplete(){
+  var alive = aliveIndexes();
+  if (!alive.length) return true;
+  var seen = S.lapSeen || [];
+  return alive.every(function(i){ return seen.indexOf(i) >= 0; });
+}
+function closeRoundUnsolved(reason){
+  var r = S.round;
+  if (!r || r.done) return;
+  r.done = true; r.result = 'lose'; r.winner = null; r.reason = reason || 'lap';
+  sPlay('lose');
+  save(); renderGuess(); syncNet();
+}
+/* الدور خلص من غير ما حد يعرف الكلمة: نقفل الكلمة لو اللفة كملت */
+function endTurn(){
+  markLap();
+  if (lapComplete()){
+    if (aliveIndexes().length === 0){
+      S.statues = S.players.map(function(){ return 0; });
+      toast('الكل خرج — الكابوي بتاع الكل رجع من الأول');
+    }
+    closeRoundUnsolved('lap');
+  } else {
+    advanceTurn();
+    syncNet();
+  }
+}
+function nextRoundTurn(){
+  var nx = nextAliveIndex(S.turn);
+  if (nx >= 0) S.turn = nx;
+}
+/* المساعدات: بتتكتب في أي مكان عشان كل اللاعبين يشوفوها */
+function fillHints(box, hints, emptyText, tight){
+  if (!box) return;
+  box.innerHTML = '';
+  box.className = 'hints' + (tight ? ' tight' : '');
+  if (!hints || !hints.length){
+    var e = document.createElement('div');
+    e.className = 'hint-empty';
+    e.textContent = emptyText;
+    box.appendChild(e);
+    return;
+  }
+  hints.forEach(function(h){
+    var d = document.createElement('div');
+    d.className = 'hint-item';
+    d.textContent = h;
+    box.appendChild(d);
+  });
+}
+function hintsHead(n, label){
+  var head = document.createElement('div');
+  head.className = 'hints-head';
+  var t = document.createElement('span');
+  t.textContent = label || 'المساعدات';
+  var c = document.createElement('span');
+  c.className = 'n';
+  c.textContent = n;
+  head.appendChild(t); head.appendChild(c);
+  return head;
+}
 function nextAliveIndex(from){
   var n = S.players.length;
   for (var k=1;k<=n;k++){
@@ -2262,21 +2386,10 @@ function renderGuess(){
     d.className = 'sq';
     box.appendChild(d);
   }
-  var hb = $('hints');
-  hb.innerHTML = '';
-  if (!r.hints.length){
-    var e = document.createElement('div');
-    e.className = 'hint-empty';
-    e.textContent = 'لسه مفيش تلميحات. اعمل تحدي عشان تاخد تلميح.';
-    hb.appendChild(e);
-  } else {
-    r.hints.forEach(function(h){
-      var d = document.createElement('div');
-      d.className = 'hint-item';
-      d.textContent = h;
-      hb.appendChild(d);
-    });
-  }
+  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الكلمة دي. اعمل تحدي عشان تاخد مساعدة.');
+  var hh = $('hints-head'), hn = $('hints-n');
+  if (hh){ hh.hidden = false; }
+  if (hn){ hn.textContent = r.hints.length; }
   var st = currentStatue();
   $('pc-hat').classList.toggle('on', st >= 1);
   $('pc-head').classList.toggle('on', st >= 2);
@@ -2296,7 +2409,7 @@ function renderGuess(){
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
       ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
-      : ('محدش عرفها — الكلمة كانت: ' + r.word);
+      : ((r.reason === 'lap' ? 'خلصت اللفة ومحدش عرفها — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -2310,7 +2423,15 @@ function renderGuess(){
     banner.hidden = true;
     btn.hidden = !S.guessMade;
     var nx = nextAliveIndex(S.turn);
-    btn.textContent = 'التالي: ' + (nx >= 0 ? S.players[nx] : '');
+    btn.textContent = lapComplete() ? 'خلصت اللفة' : ('التالي: ' + (nx >= 0 ? S.players[nx] : ''));
+  }
+  var pb = $('btn-pass-guess');
+  if (pb){
+    pb.hidden = r.done || !!S.guessMade || NET.role === 'guest';
+    if (!pb.hidden){
+      var nx2 = nextAliveIndex(S.turn);
+      pb.textContent = lapComplete() ? 'مش هخمن · خلصت اللفة' : 'مش هخمن · الدور اللي بعده';
+    }
   }
   show('scr-guess');
 }
@@ -2575,6 +2696,13 @@ function hostOnMessage(msg, dc){
     renderVote();
   } else if (msg.t === 'guess'){
     hostHandleGuestGuess(msg, dc);
+  } else if (msg.t === 'pass'){
+    var pslot = msg.slot || 0;
+    if (S.round && !S.round.done){
+      markLap(pslot);
+      if (lapComplete()) closeRoundUnsolved('lap');
+      else { advanceTurn(); broadcastState(); }
+    }
   }
 }
 function guestOnMessage(msg){
@@ -2642,21 +2770,10 @@ function renderGuestPlay(){
     d.className = (r.word[i] === ' ') ? 'sq gap' : 'sq';
     box.appendChild(d);
   }
-  var hb = $('hints');
-  hb.innerHTML = '';
-  if (!r.hints || !r.hints.length){
-    var e = document.createElement('div');
-    e.className = 'hint-empty';
-    e.textContent = 'لسه مفيش تلميحات.';
-    hb.appendChild(e);
-  } else {
-    r.hints.forEach(function(h){
-      var d = document.createElement('div');
-      d.className = 'hint-item';
-      d.textContent = h;
-      hb.appendChild(d);
-    });
-  }
+  fillHints($('hints'), r.hints, 'لسه مفيش مساعدات في الكلمة دي.');
+  var hh = $('hints-head'), hn = $('hints-n');
+  if (hh){ hh.hidden = false; }
+  if (hn){ hn.textContent = (r.hints || []).length; }
   var st = (S.statues && S.statues[NET.slot]) || 0;
   applyStatue($('statue-main'), (S.players || [])[NET.slot] || '', st);
   $('pc-hat').classList.toggle('on', st >= 1);
@@ -2667,6 +2784,7 @@ function renderGuestPlay(){
     return (S.statues && S.statues[i] >= 4) ? (p + ': خرج') : (p + ': ' + ((S.statues && S.statues[i]) || 0) + '/4');
   }).join('  ·  ');
   $('btn-guess-next').hidden = true;
+  $('btn-pass-guess').hidden = !!r.done;
   $('inp-word').disabled = !!r.done;
   var banner = $('round-banner');
   if (r.done){
@@ -2674,7 +2792,7 @@ function renderGuestPlay(){
     banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
     banner.textContent = r.result === 'win'
       ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
-      : ('محدش عرفها — الكلمة كانت: ' + r.word);
+      : ((r.reason === 'lap' ? 'خلصت اللفة ومحدش عرفها — الكلمة كانت: ' : 'محدش عرفها — الكلمة كانت: ') + r.word);
     if (r.result === 'win'){
       var pay = document.createElement('div');
       pay.className = 'b-pay';
@@ -2773,14 +2891,16 @@ $('btn-guess-next').addEventListener('click', function(){
   var r = S.round;
   if (r && r.done){
     newRound();
-    S.turn = (S.turn + 1) % S.players.length;
+    nextRoundTurn();
     save();
     renderTurn();
     syncNet();
   } else {
-    advanceTurn();
+    endTurn();
   }
 });
+$('btn-pass-guess').addEventListener('click', passGuess);
+$('btn-skip-guess').addEventListener('click', passGuess);
 
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible') keepAwake();

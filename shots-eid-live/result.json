@@ -1,0 +1,10 @@
+{
+ "checks": {
+  "buy": [
+   "bought",
+   "lk-king"
+  ]
+ },
+ "errors": [],
+ "logs": []
+}

@@ -1,0 +1,53 @@
+{
+ "checks": {
+  "buy": [
+   "bought",
+   "lk-ninja"
+  ],
+  "outMsg": {
+   "msg": "الكلمة غلط، الشخصية كملت وخرجت من الجولة",
+   "cls": "statue has-look show-look",
+   "statues": [
+    4,
+    0,
+    0
+   ]
+  },
+  "cowboyEquip": {
+   "look": "lk-cowboy",
+   "statue": "st-gold"
+  },
+  "cowboy-0": {
+   "cls": "statue stk-gold has-head",
+   "stage": 80,
+   "piecesOn": 0,
+   "headDisplay": "none",
+   "headBg": "st-gold.png\")",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "cowboy-1": {
+   "cls": "statue stk-gold has-head",
+   "stage": 80,
+   "piecesOn": 1,
+   "headDisplay": "block",
+   "headBg": "st-gold.png\")",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "cowboy-4": {
+   "cls": "statue stk-gold has-head",
+   "stage": 80,
+   "piecesOn": 4,
+   "headDisplay": "block",
+   "headBg": "st-gold.png\")",
+   "caption": "٤ غلطات = الكابوي يكمل"
+  },
+  "turnAvatar": {
+   "found": true,
+   "size": "80x176",
+   "box": "57x57"
+  }
+ },
+ "errors": [
+  "Error: not tappable: #btn-wallet {\"x\":0,\"y\":0,\"w\":0,\"h\":0,\"visible\":false}"
+ ]
+}

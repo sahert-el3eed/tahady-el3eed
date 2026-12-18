@@ -1,0 +1,53 @@
+{
+ "checks": {
+  "buy-st-gold": "bought",
+  "st-gold": {
+   "show": "block",
+   "box": "94x37",
+   "top": -5,
+   "hatBg": "none"
+  },
+  "buy-st-black": "bought",
+  "st-black": {
+   "show": "block",
+   "box": "94x37",
+   "top": -5,
+   "hatBg": "none"
+  },
+  "buy-st-cap": "bought",
+  "st-cap": {
+   "show": "block",
+   "box": "99x50",
+   "top": -12,
+   "hatBg": "none"
+  },
+  "buy-st-silver": "bought",
+  "st-silver": {
+   "show": "none",
+   "box": "0x0",
+   "top": -269,
+   "hatBg": "url(\"https://sahert-el3eed.github.io/tahady-el3eed/art/shop/"
+  },
+  "buy-st-neon": "bought",
+  "st-neon": {
+   "show": "none",
+   "box": "0x0",
+   "top": -269,
+   "hatBg": "url(\"https://sahert-el3eed.github.io/tahady-el3eed/art/shop/"
+  },
+  "buy-st-crown": "bought",
+  "st-crown": {
+   "show": "block",
+   "box": "94x37",
+   "top": -8,
+   "hatBg": "none"
+  },
+  "reveal0": "none",
+  "reveal1": "block",
+  "shopImgs": {
+   "n": 6,
+   "loaded": 6
+  }
+ },
+ "errors": []
+}

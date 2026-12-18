@@ -1,0 +1,49 @@
+{
+ "scroll": {
+  "h": 1503,
+  "top": 801
+ },
+ "cards": [
+  {
+   "id": "lk-cowboy",
+   "img": "none",
+   "art": "s-art"
+  },
+  {
+   "id": "lk-fire",
+   "img": "304x468",
+   "art": "s-art has-img"
+  },
+  {
+   "id": "lk-star",
+   "img": "263x362",
+   "art": "s-art has-img"
+  },
+  {
+   "id": "lk-king",
+   "img": "356x459",
+   "art": "s-art has-img"
+  },
+  {
+   "id": "lk-ninja",
+   "img": "254x476",
+   "art": "s-art has-img"
+  },
+  {
+   "id": "lk-alien",
+   "img": "152x465",
+   "art": "s-art has-img"
+  }
+ ],
+ "chips": [
+  {
+   "t": "أحمد",
+   "img": "none"
+  },
+  {
+   "t": "محمود",
+   "img": "none"
+  }
+ ],
+ "logs": []
+}
