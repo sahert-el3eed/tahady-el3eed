@@ -1699,6 +1699,8 @@ function editPlayers(){
    لو الصورة غامقة والساين مش باين في الكارت الصغير: اعمل نسخة مفتّحة
    للكارت بس (art/<id>-card.jpg) وحطها في cardImg — صورة القسم نفسها متتغيرش.
    art:{ img:'art/<id>.jpg', cardImg:'art/<id>-card.jpg', title:true }.
+   ولو العنوان قريب من طرف الصورة والكارت بيقصّه: زحزح القصّة بـ cardPos
+   ('right center' أو 'left center') بدل ما تقص الكلام.
    ========================================================================== */
 var SECTIONS = [
   {
@@ -1852,7 +1854,8 @@ var SECTIONS = [
   },
   {
     id:'clinic', name:'عيادة الدكتور',
-    art:{ bg:'repeating-linear-gradient(0deg,#4a4f5c 0 18px,#3d424e 18px 36px),repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 12px,transparent 12px 36px)' },
+    art:{ bg:'repeating-linear-gradient(0deg,#4a4f5c 0 18px,#3d424e 18px 36px),repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 12px,transparent 12px 36px)',
+          img:'art/clinic.jpg', cardPos:'right center', title:true },
     words:[
       {w:'دكتور', hints:['بيعالج الناس','لابس أبيض','بيشتغل في عيادة']},
       {w:'حقنة', hints:['بتوجع شوية','فيها إبرة','بتتاخد في العضل']},
@@ -1907,6 +1910,8 @@ function paintVoteCard(b, artEl, nmEl, sc){
   /* cardImg اختياري: نسخة مفتّحة للكارت الصغير بس، صورة القسم تفضل زي ما هي */
   var tile = sc.art.cardImg || img;
   b.classList.add('has-art');
+  /* cardPos اختياري: يزحزح قصّة الكارت لو الساين قريب من طرف الصورة */
+  b.style.backgroundPosition = sc.art.cardPos || 'center';
   b.style.backgroundImage = (titleInArt ? '' : 'linear-gradient(to top,rgba(8,10,14,.95) 0%,rgba(8,10,14,.8) 32%,rgba(8,10,14,.15) 70%),') +
     'url("' + tile + '")';
   artEl.style.display = 'none';
