@@ -284,6 +284,9 @@ h2{font-size:var(--fs-name)}
 .tiny{font-size:12px;color:var(--muted);font-weight:600}
 .q-panel{padding:14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
 .q-text{font-size:clamp(20px,5.6vw,26px);font-weight:800;margin:0 0 12px}
+.q-kicker{margin:0 0 6px;color:var(--accent);font-weight:900;font-size:var(--fs-small);text-align:center}
+.q-note{margin:0 0 12px;text-align:center;font-weight:800;font-size:var(--fs-small);color:#ffd9a0;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid var(--gold-line);border-radius:999px;padding:6px 12px}
+.q-hand{margin:10px 0 0;text-align:center;font-size:12px;color:var(--muted);font-weight:700}
 .hints{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .hint-item{
   background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius-sm);
@@ -786,11 +789,14 @@ body::before{
         <p class="muted small" id="free-note">التحدي ده مفيهوش وقت محدد. خلّصه وبعدين اضغط «خلصت».</p>
       </div>
       <div id="q-panel" class="module q-panel" hidden>
-        <p class="q-text">عملت التحدي؟</p>
+        <p class="q-kicker">اسأل اللي حواليك</p>
+        <p class="q-text" id="q-ask">—</p>
+        <p class="q-note" id="q-note" hidden></p>
         <div class="ctrl-row">
-          <button id="btn-did-yes" class="btn btn-accent">أيوه عملته</button>
-          <button id="btn-did-no" class="btn btn-ghost">لأ</button>
+          <button id="btn-did-yes" class="btn btn-accent btn-lg">أيوه عملها</button>
+          <button id="btn-did-no" class="btn btn-ghost btn-lg">لأ، معملها</button>
         </div>
+        <p class="q-hand">الموبايل في إيد حد تاني دلوقتي — هو اللي يرد.</p>
       </div>
      </div>
     </div>
@@ -1274,11 +1280,11 @@ function renderTimer(){
       $('btn-finish').disabled = false;
       $('btn-finish').textContent = 'خلّصت التحدي';
     } else {
-      /* الوقت لسه ما خلصش: مفيش «خلّصت» غير لما العدّاد يخلص فعلاً */
+      /* الوقت لسه ما خلصش: «خلّصت» مفتوح، بس اللي حواليه هما اللي يقرروا */
       var fb = $('btn-finish');
       fb.className = 'btn btn-ghost btn-lg';
-      fb.disabled = true;
-      fb.textContent = 'لسه فاضل ' + fmtClock(left);
+      fb.disabled = false;
+      fb.textContent = 'خلّصت التحدي';
       $('btn-main').hidden = false;
       $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
       $('btn-main').disabled = T.running;
@@ -1345,8 +1351,8 @@ function renderReps(){
     $('reps-count').classList.remove('finished');
     $('reps-state').textContent = (R.per === 'arm' ? 'لكل دراع · ' : (R.per === 'leg' ? 'لكل رجل · ' : '')) + (R.target - R.count) + ' فاضل';
     $('btn-finish').className = 'btn btn-ghost btn-lg';
-    $('btn-finish').disabled = true;
-    $('btn-finish').textContent = 'فاضل ' + (R.target - R.count) + ' تكرار';
+    $('btn-finish').disabled = false;
+    $('btn-finish').textContent = 'خلّصت التحدي';
   }
 }
 function tapRep(){
@@ -1416,28 +1422,37 @@ function ringEnd(){
 }
 
 /* ---------- did the player do the challenge? ---------- */
+/* مش اللاعب اللي بيأكد إنه عمل التحدي: اللي حواليه هما اللي يردوا.
+   ولو التحدي لسه ما كملش (وقت فاضل أو تكرارات فاضلة) بنقولها بصراحة عشان اللي بيحكم يعرف. */
 function askDid(){
   if (T) timerStop();
   $('ctrl-row').hidden = true;
   $('btn-tap').hidden = true;
   $('btn-finish').hidden = true;
   $('btn-give-up').hidden = true;
+  var c = S.current;
+  var who = (c && c.player) || currentPlayer();
+  $('q-ask').textContent = who + ' عمل التحدي؟';
+  var note = '';
+  if (c && c.parsed && c.parsed.kind === 'time' && T && !T.done){
+    note = 'الوقت لسه فاضل ' + fmtClock(Math.max(0, T.total - timerElapsed()));
+  } else if (c && c.parsed && c.parsed.kind === 'reps' && R && !R.done){
+    note = 'فاضل ' + (R.target - R.count) + ' تكرار';
+  }
+  var qn = $('q-note');
+  if (note){ qn.textContent = note; qn.hidden = false; }
+  else { qn.hidden = true; qn.textContent = ''; }
   $('q-panel').hidden = false;
   sPlay('start');
 }
-/* «خلّصت التحدي» مش بتفتح غير لما مقياس التحدي يتحقق فعلاً:
-   الوقت يخلص في تحدّي بالوقت، أو العدّة توصل للرقم في تحدّي التكرارات. */
 function claimChallenge(){
-  var c = S.current;
-  if (!c) return;
-  if (c.parsed.kind === 'time' && (!T || !T.done)) return;
-  if (c.parsed.kind === 'reps' && (!R || !R.done)) return;
+  if (!S.current) return;
   askDid();
 }
 /* الانسحاب: مفيش مساعدة، والتحدي بيتسجل إنه اتعملش */
 function giveUpChallenge(){
   if (T) timerStop();
-  finishChallenge(false);
+  finishChallenge(false, true);
 }
 
 /* ==========================================================================
@@ -1451,7 +1466,7 @@ function challengeDetail(c){
   }
   return '';
 }
-function finishChallenge(did){
+function finishChallenge(did, selfGive){
   var c = S.current;
   if (!c) return;
   if (T) timerStop();
@@ -1460,7 +1475,7 @@ function finishChallenge(did){
   S.skipGuess = false;
   S.history.push({
     p: c.player, type: c.type, text: c.text, detail: challengeDetail(c),
-    at: Date.now(), skipped: false, did: !!did
+    at: Date.now(), skipped: false, did: !!did, self: !!selfGive
   });
   S.current = null;
   save();
@@ -1470,7 +1485,9 @@ function finishChallenge(did){
 function renderDone(){
   var last = S.history[S.history.length - 1];
   $('done-who').textContent = last ? (last.p + ' — ' + (TYPE_LABEL[last.type] || 'تحدي')) : '';
-  $('done-kicker').textContent = S.lastHint ? ('تلميح جديد: ' + S.lastHint) : 'مفيش تلميح المرة دي';
+  $('done-kicker').textContent = S.lastHint
+    ? ('تلميح جديد: ' + S.lastHint)
+    : (last && last.did === false && !last.self ? 'المجموعة قالت إنه معملوش — مفيش تلميح' : 'مفيش تلميح المرة دي');
   $('done-next').textContent = currentPlayer();
   $('btn-next').textContent = 'خمّن الكلمة';
   show('scr-done');
