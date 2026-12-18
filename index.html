@@ -280,6 +280,10 @@ h2{font-size:var(--fs-name)}
   margin-top:12px;padding:14px;border-radius:var(--radius-sm);text-align:center;font-weight:800;
   background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);
 }
+/* شاشة نهاية الكلمة: تتلم عشان مفيش حاجة تتقطع تحت الزرار */
+#scr-guess.round-done #guess-msg{display:none}
+#scr-guess.round-done #statue-caption{display:none}
+#scr-guess.round-done #hints{max-height:96px;overflow-y:auto}
 .round-banner.bad{background:color-mix(in srgb,var(--dare) 16%,transparent);border-color:color-mix(in srgb,var(--dare) 45%,transparent)}
 .tiny{font-size:12px;color:var(--muted);font-weight:600}
 .q-panel{padding:14px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
@@ -703,7 +707,7 @@ body::before{
         </div>
       </div>
       <p id="statue-caption" class="tiny" style="text-align:center">4 غلطات = الكابوي يكمل</p>
-      <div class="row" style="margin-top:12px">
+      <div class="row" id="guess-row" style="margin-top:12px">
         <input id="inp-word" class="input" type="text" placeholder="أو اكتب الكلمة كلها" autocomplete="off" autocapitalize="off">
         <button id="btn-guess-word" class="btn btn-ghost btn-sq">خمّن</button>
       </div>
@@ -2585,6 +2589,9 @@ function renderGuess(){
   }).join('  ·  ');
 
   $('inp-word').disabled = !!S.guessMade || r.done;
+  var grow = $('guess-row');
+  if (grow){ grow.hidden = !!r.done; }
+  $('scr-guess').classList.toggle('round-done', !!r.done);
   var banner = $('round-banner');
   var btn = $('btn-guess-next');
   if (r.done){
@@ -2980,6 +2987,9 @@ function renderGuestPlay(){
   var geb = $('btn-exit-round');
   if (geb){ if (geb.hidden) resetExitButton(); geb.hidden = !r.done; }
   $('inp-word').disabled = !!r.done;
+  var growG = $('guess-row');
+  if (growG){ growG.hidden = !!r.done; }
+  $('scr-guess').classList.toggle('round-done', !!r.done);
   var banner = $('round-banner');
   if (r.done){
     banner.hidden = false;
