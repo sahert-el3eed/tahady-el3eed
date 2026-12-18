@@ -264,7 +264,7 @@ h2{font-size:var(--fs-name)}
 .st-p-legs{clip-path:inset(59.1% 0 0 0)}
 .st-head-item{position:absolute;left:50%;top:-3%;width:118%;height:21%;transform:translateX(-50%);background-repeat:no-repeat;background-size:contain;background-position:center bottom;display:none;image-rendering:pixelated}
 .statue.has-head .st-p-hat.on ~ .st-head-item{display:block}
-.statue.has-full .piece{background-image:var(--full-img),url(art/cowboy.png)}
+.statue.has-full .piece{background-image:var(--full-img)}
 .round-banner{
   margin-top:12px;padding:14px;border-radius:var(--radius-sm);text-align:center;font-weight:800;
   background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);
@@ -398,8 +398,12 @@ h2{font-size:var(--fs-name)}
 .statue.mini{min-height:0;height:auto;transform:none}
 .statue.mini .st-stage{width:40px;height:88px}
 .statue.mini .piece{background-image:url(art/cowboy-mini.png);transition:none}
-.statue.mini.has-full .piece{background-image:var(--full-img),url(art/cowboy-mini.png)}
+.statue.mini.has-full .piece{background-image:var(--full-img)}
 .statue.has-head .piece.st-p-hat{background-image:none}
+.statue.has-head .st-p-head{clip-path:polygon(24% 15.9%, 68% 15.9%, 69% 19.5%, 71% 20.5%, 100% 21%, 100% 28.4%, 0 28.4%, 0 20%, 25% 20%)}
+.stk-black .st-head-item{filter:drop-shadow(0 0 1px rgba(220,231,250,.46))}
+.stk-cap .st-head-item{transform:translateX(-51%) rotate(-8deg);transform-origin:center 84%}
+.stk-crown .st-head-item{left:48%;top:-4.5%}
 /* hats colour his own hat until the drawn item art is there */
 .stk-gold .st-p-hat{filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.3)}
 .stk-black .st-p-hat{filter:brightness(.33) saturate(.35)}
