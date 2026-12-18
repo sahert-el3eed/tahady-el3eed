@@ -1696,6 +1696,9 @@ function editPlayers(){
    img:'art/<id>.jpg' في art بتاع القسم. لو الاسم مكتوب جوه الصورة (زي ما هي
    جاية) سيبها كده، والاسم اللي تحت الصورة بيتشال لوحده عشان ميتكررش.
    لو صورة جاية من غير اسم: art:{ img:'...', title:false }.
+   لو الصورة غامقة والساين مش باين في الكارت الصغير: اعمل نسخة مفتّحة
+   للكارت بس (art/<id>-card.jpg) وحطها في cardImg — صورة القسم نفسها متتغيرش.
+   art:{ img:'art/<id>.jpg', cardImg:'art/<id>-card.jpg', title:true }.
    ========================================================================== */
 var SECTIONS = [
   {
@@ -1758,7 +1761,8 @@ var SECTIONS = [
   },
   {
     id:'bedroom', name:'غرفة النوم',
-    art:{ bg:'repeating-linear-gradient(0deg,#3a3550 0 20px,#2f2b43 20px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 34px)' },
+    art:{ bg:'repeating-linear-gradient(0deg,#3a3550 0 20px,#2f2b43 20px 40px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 34px)',
+          img:'art/bedroom.jpg', cardImg:'art/bedroom-card.jpg', title:true },
     words:[
       {w:'سرير', hints:['بننام عليه','في الأوضة','ليه مخدة']},
       {w:'مخدة', hints:['بتحط راسك عليها','طرية','بتنام عليها']},
@@ -1897,9 +1901,11 @@ function paintVoteCard(b, artEl, nmEl, sc){
     return;
   }
   var titleInArt = sc.art.title !== false;
+  /* cardImg اختياري: نسخة مفتّحة للكارت الصغير بس، صورة القسم تفضل زي ما هي */
+  var tile = sc.art.cardImg || img;
   b.classList.add('has-art');
   b.style.backgroundImage = (titleInArt ? '' : 'linear-gradient(to top,rgba(8,10,14,.95) 0%,rgba(8,10,14,.8) 32%,rgba(8,10,14,.15) 70%),') +
-    'url("' + img + '")';
+    'url("' + tile + '")';
   artEl.style.display = 'none';
   /* لو الاسم جوه الصورة، بنخفيه بصريًا بس (لسه مقروء لقارئ الشاشة) عشان ميتكررش */
   nmEl.className = titleInArt ? 'v-sr' : 'v-name';
