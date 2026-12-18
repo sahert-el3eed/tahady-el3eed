@@ -294,6 +294,113 @@ h2{font-size:var(--fs-name)}
   text-shadow:3px 3px 0 rgba(0,0,0,.45);
 }
 .section-name.pixel{font-family:var(--font-display);letter-spacing:.04em}
+/* ===== money, shop, cosmetics ===== */
+.coin{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f4b942 62%,#a9770f);border:1px solid #7d5a0c;flex:0 0 auto}
+.money-chip{
+  display:inline-flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);color:var(--accent);
+  font-weight:800;border-radius:999px;padding:6px 13px;font-variant-numeric:tabular-nums;font-size:var(--fs-small);
+}
+.wallet-card{
+  display:flex;align-items:center;gap:10px;width:100%;margin-top:16px;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));
+  border-radius:var(--radius);padding:12px 16px;color:var(--ink);font-family:var(--font-body);cursor:pointer;text-align:right;
+}
+.wallet-card:active{transform:scale(.99)}
+.wallet-card .w-num{font-size:clamp(22px,7vw,28px);font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.wallet-card .w-label{margin-inline-start:auto;font-size:var(--fs-small);font-weight:800;color:var(--muted)}
+.wallet-card .w-arrow{color:var(--muted);font-weight:900;font-size:18px;line-height:1}
+
+/* avatar / player look */
+.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);flex:0 0 auto;line-height:1}
+.avatar.lg{width:66px;height:66px}
+.avatar.sm{width:28px;height:28px;border-width:1.5px}
+.avatar svg{width:60%;height:60%;display:block;fill:currentColor}
+.avatar.sm svg{width:64%;height:64%}
+#turn-avatar{margin-bottom:2px;align-self:center}
+
+/* shop screen */
+.shop-who{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:0 0 auto}
+.shop-who::-webkit-scrollbar{display:none}
+.shop-chip{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--font-body);font-weight:800;font-size:var(--fs-small);
+  border-radius:999px;padding:8px 14px;cursor:pointer;flex:0 0 auto;
+}
+.shop-chip .chip-av{width:17px;height:17px;line-height:0;flex:0 0 auto}
+.shop-chip .chip-av svg{width:100%;height:100%;display:block;fill:currentColor}
+.shop-chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.shop-balance{
+  flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:6px;
+}
+.shop-balance .sb-name{font-weight:800;font-size:var(--fs-body)}
+.shop-balance .sb-label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.shop-balance .sb-right{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:900;font-size:clamp(22px,7vw,28px);font-variant-numeric:tabular-nums}
+.shop-balance .sb-unit{font-size:13px;font-weight:800;color:var(--muted)}
+.shop-head{margin:16px 0 8px;font-size:var(--fs-body);font-weight:800;color:var(--muted)}
+#shop-groups{flex:0 0 auto}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--ink);font-family:var(--font-body);cursor:pointer;text-align:center;position:relative;
+}
+.shop-card:active{transform:scale(.985)}
+.shop-card .s-art{height:78px;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.shop-card .s-name{font-weight:800;font-size:13.5px;line-height:1.25}
+.shop-card .s-price{font-weight:800;font-size:12px;color:var(--accent)}
+.shop-card.owned .s-price{color:var(--ok)}
+.shop-card .s-btn{
+  margin-top:2px;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800;
+  background:var(--surface-2);border:1px solid var(--line);min-height:28px;display:inline-flex;align-items:center;
+}
+.shop-card.equipped{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.shop-card.equipped .s-btn{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.shop-card.poor{opacity:.55}
+.shop-card.poor .s-btn{color:var(--muted)}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:148px;transform:translate(-50%,10px);z-index:50;
+  background:var(--ok);color:#04231a;font-weight:800;font-size:14px;
+  padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);
+  opacity:0;transition:opacity .18s ease,transform .18s ease;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--dare);color:#2a0710}
+
+/* statue cosmetics */
+.statue.mini{min-height:0;height:72px;transform:scale(.62);transform-origin:center bottom}
+.statue.mini .piece{transition:none}
+/* plain statue stays neutral, so a bought hat reads as an upgrade */
+.st-hat{background:#7f8a99}
+.st-hat:after{background:#7f8a99}
+.stk-gold .st-hat{width:48px;height:14px;background:linear-gradient(180deg,#ffe9a8,#e0a92f)}
+.stk-gold .st-hat:after{width:72px;height:6px;background:linear-gradient(180deg,#ffd873,#c9932a)}
+.stk-black .st-hat{width:50px;height:14px;background:linear-gradient(180deg,#28313d,#151a21);border:1px solid #46525f}
+.stk-black .st-hat:before{content:"";position:absolute;inset-inline:0;bottom:2px;height:3px;background:#e0a92f}
+.stk-black .st-hat:after{width:74px;height:6px;background:#131922;border:1px solid #3a4452}
+.stk-cap .st-hat{width:40px;height:15px;background:linear-gradient(180deg,#63c9ff,#2f9ed6);border-radius:20px 20px 4px 4px}
+.stk-cap .st-hat:after{width:26px;height:6px;background:#2f9ed6;inset-inline-start:auto;inset-inline-end:-14px;bottom:-2px;border-radius:3px}
+.stk-crown .st-hat{
+  width:48px;height:20px;background:linear-gradient(180deg,#ffe9a8,#e0a92f);border-radius:2px;
+  clip-path:polygon(0% 100%,0% 32%,18% 64%,32% 4%,50% 58%,68% 4%,82% 64%,100% 32%,100% 100%);
+}
+.stk-crown .st-hat:after{display:none}
+.stk-silver .st-head,.stk-silver .st-body,.stk-silver .st-legs{background:linear-gradient(160deg,#f4f8fc,#93a3b6)}
+.stk-silver .st-hat{background:linear-gradient(180deg,#f4f8fc,#93a3b6)}
+.stk-silver .st-hat:after{background:linear-gradient(180deg,#f4f8fc,#93a3b6)}
+.stk-neon .st-head,.stk-neon .st-body,.stk-neon .st-legs{
+  background:#0d1b22;border:1px solid #7ff0ff;box-shadow:0 0 9px rgba(76,194,255,.85);
+}
+.stk-neon .st-hat{background:#0d1b22;border:1px solid #7ff0ff;box-shadow:0 0 9px rgba(76,194,255,.85)}
+.stk-neon .st-hat:after{background:#0d1b22;border:1px solid #7ff0ff;box-shadow:0 0 9px rgba(76,194,255,.85)}
+.b-pay{font-size:var(--fs-small);color:var(--accent);margin-top:4px;font-weight:900}
+
 </style>
 </head>
 <body>
@@ -354,7 +461,33 @@ h2{font-size:var(--fs-name)}
       <p class="tiny" style="text-align:center;margin-top:10px">الفلوس بتتحفظ باسم اللاعب على الموبايل ده.</p>
     </div>
     <div class="bottom">
+      <button id="btn-board-shop" class="btn btn-ghost btn-lg">الشوب</button>
       <button id="btn-board-close" class="btn btn-accent btn-lg">تمام</button>
+    </div>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section class="screen" id="scr-shop">
+    <div class="topbar">
+      <span class="brand">الشوب</span>
+      <button id="btn-shop-back" class="btn btn-ghost btn-sm">رجوع</button>
+    </div>
+    <div class="pad scroll">
+      <p class="kicker" style="margin-bottom:8px">مين اللي بيشتري؟</p>
+      <div id="shop-who" class="shop-who"></div>
+      <div class="shop-balance">
+        <div>
+          <span id="shop-name" class="sb-name">—</span>
+          <span class="sb-label">اللاعب</span>
+        </div>
+        <div class="sb-right"><i class="coin"></i><span id="shop-money">0</span><span class="sb-unit">فلوس</span></div>
+      </div>
+      <p id="shop-empty" class="empty" hidden>لسه مفيش لاعبين. ابدأ لعبة الأول.</p>
+      <div id="shop-groups"></div>
+      <p class="tiny" style="text-align:center;margin-top:16px">الفلوس بتتحفظ على الموبايل ده، وأي حاجة تشتريها بتفضل مع اللاعب.</p>
+    </div>
+    <div class="bottom">
+      <button id="btn-shop-close" class="btn btn-accent btn-lg">تمام</button>
     </div>
   </section>
 
@@ -405,7 +538,7 @@ h2{font-size:var(--fs-name)}
       <div id="word-squares" class="word-squares"></div>
       <div id="hints" class="hints"></div>
       <p id="guess-msg" class="tiny" style="text-align:center;min-height:18px"></p>
-      <div class="statue">
+      <div class="statue" id="statue-main">
         <div class="statue-col">
           <div class="piece st-hat" id="pc-hat"></div>
           <div class="piece st-head" id="pc-head"></div>
@@ -450,9 +583,16 @@ h2{font-size:var(--fs-name)}
     </div>
     <div class="pad center-col">
       <p class="kicker">الدور على</p>
+      <div id="turn-avatar" class="avatar lg" hidden></div>
       <h2 id="turn-name" class="player-name">—</h2>
       <p id="turn-next" class="muted"></p>
       <p id="turn-round" class="muted small"></p>
+      <button id="btn-wallet" class="wallet-card" type="button">
+        <i class="coin"></i>
+        <span id="turn-money" class="w-num">0</span>
+        <span class="w-label">فلوس · الشوب</span>
+        <span class="w-arrow">‹</span>
+      </button>
     </div>
     <div class="bottom">
       <button id="btn-draw" class="btn btn-accent btn-xl">اسحب التحدي</button>
@@ -673,6 +813,8 @@ var S = {
   voter: 0,
   round: null,
   wallet: {},
+  shop: {},
+  shopSel: null,
   statues: [],
   wordQueue: null,
   wordQueuePlace: null,
@@ -829,10 +971,24 @@ function nextPlayerName(){
 function renderTurn(){
   S.guessMade = false;
   save();
-  $('turn-name').textContent = currentPlayer();
+  var p = currentPlayer();
+  var lk = lookItem(p);
+  $('turn-name').textContent = p;
+  $('turn-name').style.color = lk ? lk.color : '';
+  var av = $('turn-avatar');
+  if (lk){
+    av.hidden = false;
+    av.innerHTML = iconSvg(lk);
+    av.setAttribute('style', avatarStyle(lk));
+  } else {
+    av.hidden = true;
+    av.textContent = '';
+  }
+  $('turn-money').textContent = moneyOf(p);
   $('turn-next').textContent = S.players.length > 1 ? ('بعده: ' + nextPlayerName()) : '';
   $('turn-round').textContent = 'الدور رقم ' + (S.history.length + 1);
   show('scr-turn');
+  syncNet();
 }
 
 /* ==========================================================================
@@ -1109,6 +1265,7 @@ function finishChallenge(did){
   S.current = null;
   save();
   renderDone();
+  syncNet();
 }
 function renderDone(){
   var last = S.history[S.history.length - 1];
@@ -1217,9 +1374,18 @@ function renderBoard(){
     var nm = document.createElement('span');
     nm.className = 'b-name';
     nm.textContent = name;
+    var lk = lookItem(name);
+    var avEl = null;
+    if (lk){
+      nm.style.color = lk.color;
+      avEl = document.createElement('span');
+      avEl.className = 'avatar sm';
+      avEl.innerHTML = iconSvg(lk);
+      avEl.setAttribute('style', avatarStyle(lk));
+    }
     var money = document.createElement('span');
     money.className = 'b-money';
-    money.textContent = moneyOf(name) ? (moneyOf(name) + ' فلوس') : '';
+    if (moneyOf(name)) money.innerHTML = '<i class="coin"></i> ' + moneyOf(name) + ' فلوس';
     var stBox = document.createElement('span');
     stBox.className = 'b-stat';
     for (var k = 1; k <= 4; k++){
@@ -1227,7 +1393,9 @@ function renderBoard(){
       dot.className = 'b-dot' + (st >= k ? ' on' : '');
       stBox.appendChild(dot);
     }
-    li.appendChild(rank); li.appendChild(nm); li.appendChild(money); li.appendChild(stBox);
+    li.appendChild(rank);
+    if (avEl) li.appendChild(avEl);
+    li.appendChild(nm); li.appendChild(money); li.appendChild(stBox);
     if (out){
       var o = document.createElement('span');
       o.className = 'b-out';
@@ -1237,6 +1405,232 @@ function renderBoard(){
     ul.appendChild(li);
   });
   show('scr-board');
+}
+
+/* ==========================================================================
+   12c) SHOP  —  الفلوس والشوب
+   ========================================================================== */
+var SHOP_KEY = 'tahady-shop';
+var WIN_PAYOUT = 25;   /* كسب الجولة = 25 فلوس. التحديات نفسها مش بتدفع حاجة. */
+
+var SHOP_ITEMS = [
+  /* ===== التمثال (الكابوي) ===== */
+  {id:'st-gold',   slot:'statue', name:'قبعة دهبي',   price:40,  cls:'stk-gold'},
+  {id:'st-black',  slot:'statue', name:'قبعة سودا',   price:45,  cls:'stk-black'},
+  {id:'st-cap',    slot:'statue', name:'كاب',         price:50,  cls:'stk-cap'},
+  {id:'st-crown',  slot:'statue', name:'تاج',         price:85,  cls:'stk-crown'},
+  {id:'st-silver', slot:'statue', name:'تمثال فضي',   price:100, cls:'stk-silver'},
+  {id:'st-neon',   slot:'statue', name:'تمثال نيون',  price:140, cls:'stk-neon'},
+  /* ===== طلة اللاعب ===== */
+  {id:'lk-cowboy', slot:'look', name:'طلة الكاوبوي', price:40,  color:'#f4b942',
+   icon:'<path d="M2 17.4h20l-2.3-3.4H4.3z"/><path d="M7 14V7.2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V14z"/>'},
+  {id:'lk-fire',   slot:'look', name:'طلة النار',    price:55,  color:'#ff7a3d',
+   icon:'<path d="M12 2c2.6 3.4 5.6 5.7 5.6 9.4A5.6 5.6 0 0 1 12 17a5.6 5.6 0 0 1-5.6-5.6C6.4 9 8 7.5 9.3 6.3c.3 1.7 1 2.7 1.9 3.1C11.5 7.7 11.9 4.8 12 2z"/><path d="M12 11.8c1.1 1 1.7 1.8 1.7 2.7a1.7 1.7 0 1 1-3.4 0c0-.9.6-1.7 1.7-2.7z" opacity=".4"/>'},
+  {id:'lk-star',   slot:'look', name:'طلة النجم',    price:70,  color:'#4cc2ff',
+   icon:'<path d="M12 2.2l2.9 6.2 6.7.9-4.9 4.7 1.2 6.7L12 17.5 6.1 20.7l1.2-6.7L2.4 9.3l6.7-.9z"/>'},
+  {id:'lk-king',   slot:'look', name:'طلة الملك',    price:85,  color:'#b18cff',
+   icon:'<path d="M3.4 18.6h17.2v2.2H3.4z"/><path d="M3.5 15.8 2.6 6.8l5 3.5L12 3.9l4.4 6.4 5-3.5-.9 9z"/>'},
+  {id:'lk-ninja',  slot:'look', name:'طلة النينجا',  price:110, color:'#8fa3b8',
+   icon:'<circle cx="12" cy="12" r="9.2"/><rect x="3" y="10.2" width="18" height="3.4" fill="#0f1319"/><circle cx="8.7" cy="11.9" r="1.2" fill="#0f1319"/><circle cx="15.3" cy="11.9" r="1.2" fill="#0f1319"/>'},
+  {id:'lk-alien',  slot:'look', name:'طلة الفضائي',  price:130, color:'#3ddc97',
+   icon:'<path d="M12 2.4c5.3 0 8.6 4.1 8.6 9.2 0 6.2-5.4 10-8.6 10s-8.6-3.8-8.6-10C3.4 6.5 6.7 2.4 12 2.4z"/><ellipse cx="8.6" cy="11" rx="2.4" ry="3.5" fill="#0f1319"/><ellipse cx="15.4" cy="11" rx="2.4" ry="3.5" fill="#0f1319"/>'}
+];
+var SHOP_BY_ID = {};
+SHOP_ITEMS.forEach(function(it){ SHOP_BY_ID[it.id] = it; });
+
+function loadShop(){
+  try { S.shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '{}') || {}; }
+  catch(e){ S.shop = {}; }
+}
+function saveShop(){
+  try { localStorage.setItem(SHOP_KEY, JSON.stringify(S.shop || {})); } catch(e){}
+}
+function shopOf(name){
+  S.shop = S.shop || {};
+  if (!S.shop[name]) S.shop[name] = {owned:[], statue:null, look:null};
+  var p = S.shop[name];
+  if (!p.owned) p.owned = [];
+  return p;
+}
+function owns(name, id){ return shopOf(name).owned.indexOf(id) >= 0; }
+function equippedId(name, slot){ return shopOf(name)[slot] || null; }
+function itemById(id){ return id ? (SHOP_BY_ID[id] || null) : null; }
+function equippedItem(name, slot){ return itemById(equippedId(name, slot)); }
+function lookItem(name){ return equippedItem(name, 'look'); }
+
+function buyItem(name, id){
+  var it = itemById(id);
+  if (!it) return 'bad';
+  var p = shopOf(name);
+  if (p.owned.indexOf(id) >= 0) return 'owned';
+  var bal = moneyOf(name);
+  if (bal < it.price) return 'poor';
+  S.wallet[name] = bal - it.price;
+  saveWallet();
+  p.owned.push(id);
+  p[it.slot] = id;
+  saveShop();
+  return 'bought';
+}
+function toggleEquip(name, id){
+  var it = itemById(id);
+  if (!it) return 'bad';
+  var p = shopOf(name);
+  if (p.owned.indexOf(id) < 0) return 'notowned';
+  p[it.slot] = (p[it.slot] === id) ? null : id;
+  saveShop();
+  return 'ok';
+}
+
+/* --- pieces for previews --- */
+function statueHtml(cls){
+  return '<div class="statue mini ' + (cls || '') + '"><div class="statue-col">' +
+    '<div class="piece st-hat on"></div><div class="piece st-head on"></div>' +
+    '<div class="piece st-body on"></div><div class="piece st-legs on"></div></div></div>';
+}
+function iconSvg(it){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + it.icon + '</svg>';
+}
+function avatarStyle(it){
+  return 'color:' + it.color + ';border-color:' + it.color +
+    ';background:color-mix(in srgb,' + it.color + ' 16%,var(--surface-2))';
+}
+function lookHtml(it, size){
+  return '<div class="avatar ' + (size || 'sm') + '" style="' + avatarStyle(it) + '">' + iconSvg(it) + '</div>';
+}
+function applyStatue(el, name){
+  if (!el) return;
+  var mini = el.classList.contains('mini');
+  var it = equippedItem(name, 'statue');
+  el.className = 'statue' + (mini ? ' mini' : '') + (it && it.cls ? ' ' + it.cls : '');
+}
+
+/* --- toast --- */
+var toastTimer = null;
+function toast(msg, bad){
+  var t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.hidden = false;
+  t.className = 'toast show' + (bad ? ' bad' : '');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; t.hidden = true; }, 1600);
+}
+
+/* --- shop screen --- */
+var shopReturn = 'turn';
+function openShop(from){
+  shopReturn = from || 'turn';
+  renderShop();
+}
+function renderShop(){
+  var names = (S.players || []).slice();
+  if (!names.length) names = Object.keys(S.wallet || {});
+  var who = $('shop-who'), groups = $('shop-groups');
+  if (!names.length){
+    who.innerHTML = ''; groups.innerHTML = '';
+    $('shop-name').textContent = '—';
+    $('shop-money').textContent = '0';
+    $('shop-empty').hidden = false;
+    show('scr-shop');
+    return;
+  }
+  $('shop-empty').hidden = true;
+  if (!S.shopSel || names.indexOf(S.shopSel) < 0){
+    S.shopSel = (S.players.indexOf(currentPlayer()) >= 0) ? currentPlayer() : names[0];
+  }
+  var sel = S.shopSel;
+
+  who.innerHTML = '';
+  names.forEach(function(n){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'shop-chip' + (n === sel ? ' on' : '');
+    var lk = lookItem(n);
+    if (lk){
+      var av = document.createElement('span');
+      av.className = 'chip-av';
+      av.innerHTML = iconSvg(lk);
+      av.style.color = lk.color;
+      b.appendChild(av);
+    }
+    var t = document.createElement('span');
+    t.textContent = n;
+    b.appendChild(t);
+    b.addEventListener('click', function(){
+      S.shopSel = n;
+      renderShop();
+    });
+    who.appendChild(b);
+  });
+
+  $('shop-name').textContent = sel;
+  $('shop-money').textContent = moneyOf(sel);
+
+  groups.innerHTML = '';
+  [['statue', 'التمثال'], ['look', 'طلة اللاعب']].forEach(function(g){
+    var h = document.createElement('h3');
+    h.className = 'shop-head';
+    h.textContent = g[1];
+    groups.appendChild(h);
+    var grid = document.createElement('div');
+    grid.className = 'shop-grid';
+    SHOP_ITEMS.filter(function(it){ return it.slot === g[0]; }).forEach(function(it){
+      grid.appendChild(shopCard(sel, it));
+    });
+    groups.appendChild(grid);
+  });
+
+  show('scr-shop');
+}
+function shopCard(name, it){
+  var isOwned = owns(name, it.id);
+  var isEq = equippedId(name, it.slot) === it.id;
+  var bal = moneyOf(name);
+  var card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'shop-card' + (isEq ? ' equipped' : '') + (isOwned && !isEq ? ' owned' : '') +
+    ((!isOwned && bal < it.price) ? ' poor' : '');
+  card.setAttribute('data-item', it.id);
+
+  var art = document.createElement('div');
+  art.className = 's-art';
+  art.innerHTML = (it.slot === 'statue') ? statueHtml(it.cls) : lookHtml(it, 'lg');
+
+  var nm = document.createElement('div');
+  nm.className = 's-name';
+  nm.textContent = it.name;
+
+  var pr = document.createElement('div');
+  pr.className = 's-price';
+  pr.textContent = isOwned ? (isEq ? 'ملبوس' : 'مشترى') : (it.price + ' فلوس');
+
+  var act = document.createElement('div');
+  act.className = 's-btn';
+  act.textContent = isEq ? 'شيله' : (isOwned ? 'البس' : (bal >= it.price ? 'اشتري' : 'مش كفاية'));
+
+  card.appendChild(art); card.appendChild(nm); card.appendChild(pr); card.appendChild(act);
+  card.addEventListener('click', function(){ shopTap(name, it); });
+  return card;
+}
+function shopTap(name, it){
+  if (owns(name, it.id)){
+    var wasEq = equippedId(name, it.slot) === it.id;
+    toggleEquip(name, it.id);
+    toast(wasEq ? 'اتشال' : 'اتلبس ✓');
+    sPlay('click');
+  } else {
+    var r = buyItem(name, it.id);
+    if (r === 'bought'){ toast('اشتريته ✓'); sPlay('win'); }
+    else if (r === 'poor'){ toast('مش كفاية', true); sPlay('wrong'); }
+    else if (r === 'owned'){ toast('مشتريه خلاص'); }
+  }
+  renderShop();
+}
+function closeShop(){
+  if (shopReturn === 'board'){ renderBoard(); return; }
+  if (S.phase === 'play' && S.players.length){ renderTurn(); return; }
+  show('scr-entry');
 }
 
 /* ==========================================================================
@@ -1263,6 +1657,7 @@ function startPlay(){
   newRound();
   save();
   renderTurn();
+  syncNet();
 }
 function newGame(){
   resetSession();
@@ -1573,6 +1968,7 @@ function renderSection(){
   $('section-name').textContent = sc.name;
   $('section-hint').textContent = 'الكلمات والتحديات من ' + sc.name + '. كل واحد عنده كابوي بتاعه.';
   show('scr-section');
+  syncNet();
 }
 
 /* ==========================================================================
@@ -1621,6 +2017,7 @@ function advanceTurn(){
   S.turn = nxt;
   save();
   renderTurn();
+  syncNet();
 }
 function renderGuess(){
   var r = S.round;
@@ -1656,6 +2053,7 @@ function renderGuess(){
   $('pc-head').classList.toggle('on', st >= 2);
   $('pc-body').classList.toggle('on', st >= 3);
   $('pc-legs').classList.toggle('on', st >= 4);
+  applyStatue($('statue-main'), currentPlayer());
 
   $('players-state').textContent = S.players.map(function(p, i){
     return isOut(i) ? (p + ': خرج') : (p + ': ' + (S.statues[i] || 0) + '/4');
@@ -1670,6 +2068,12 @@ function renderGuess(){
     banner.textContent = r.result === 'win'
       ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
       : ('محدش عرفها — الكلمة كانت: ' + r.word);
+    if (r.result === 'win'){
+      var pay = document.createElement('div');
+      pay.className = 'b-pay';
+      pay.textContent = '+' + WIN_PAYOUT + ' فلوس';
+      banner.appendChild(pay);
+    }
     btn.hidden = false;
     btn.textContent = 'جولة جديدة';
     $('guess-msg').textContent = '';
@@ -1687,12 +2091,21 @@ function guessWhole(){
   var guess = ($('inp-word').value || '').trim();
   if (!guess) return;
   $('inp-word').value = '';
+  if (NET.role === 'guest'){
+    if (NET.dc && NET.dc.readyState === 'open'){
+      NET.dc.send(JSON.stringify({ t:'guess', word: guess, slot: NET.slot }));
+      $('guess-msg').textContent = 'اتبعتت للمضيف…';
+      $('inp-word').disabled = true;
+    }
+    return;
+  }
   S.guessMade = true;
   if (normWord(guess) === normWord(r.word)){
     sPlay('win');
     r.done = true; r.result = 'win'; r.winner = currentPlayer();
-    addMoney(r.winner, 10);
+    addMoney(r.winner, WIN_PAYOUT);
     save(); renderGuess();
+    syncNet();
     return;
   }
   S.statues[S.turn] = Math.min(4, (S.statues[S.turn] || 0) + 1);
@@ -1808,6 +2221,10 @@ function wireChannel(dc, role){
       if (S.phase === 'vote') broadcast({ t:'phase', phase:'vote' });
       renderNetHostLobby();
     } else {
+      /* التيم يعرّف نفسه للمضيف عشان ياخد مكانه وفلوسه باسمه */
+      try {
+        dc.send(JSON.stringify({ t:'hello', team: (localStorage.getItem('tahady-team') || '') }));
+      } catch(e){}
       $('net-title').textContent = 'متصل بالمضيف';
       $('net-hint').textContent = 'استنى المضيف يبدأ.';
       $('net-qr').innerHTML = '';
@@ -1836,10 +2253,14 @@ function broadcast(msg){
   var data = JSON.stringify(msg);
   NET.peers.forEach(function(dc){ if (dc.readyState === 'open') dc.send(data); });
 }
+function syncNet(){
+  if (NET.role === 'host' && NET.peers.length) broadcastState();
+}
 function broadcastState(){
   broadcast({
     t:'state', phase:S.phase, place:S.place, round:S.round,
-    votes:S.votes, voter:S.voter, players:S.players, turn:S.turn, statues:S.statues
+    votes:S.votes, voter:S.voter, players:S.players, turn:S.turn, statues:S.statues,
+    shop:S.shop
   });
 }
 async function netHostRoom(){
@@ -1909,7 +2330,7 @@ async function netAcceptAnswer(code){
 }
 function hostOnMessage(msg, dc){
   if (msg.t === 'hello'){
-    dc.__team = msg.team || ('تيم ' + (NET.peers.length + 1));
+    dc.__team = msg.team || ('تيم ' + Math.max(1, NET.peers.length));
     if (S.players.indexOf(dc.__team) < 0){ S.players.push(dc.__team); save(); }
     dc.send(JSON.stringify({ t:'slot', slot: S.players.indexOf(dc.__team) }));
     renderNetHostLobby();
@@ -1935,6 +2356,7 @@ function guestOnMessage(msg){
     S.votes = msg.votes || []; S.voter = msg.voter || 0;
     S.players = msg.players || []; S.turn = msg.turn || 0;
     S.statues = msg.statues || S.statues;
+    if (msg.shop) S.shop = msg.shop;
     save();
     renderGuestView();
   }
@@ -2004,6 +2426,7 @@ function renderGuestPlay(){
       hb.appendChild(d);
     });
   }
+  applyStatue($('statue-main'), (S.players || [])[NET.slot] || '');
   var st = (S.statues && S.statues[NET.slot]) || 0;
   $('pc-hat').classList.toggle('on', st >= 1);
   $('pc-head').classList.toggle('on', st >= 2);
@@ -2014,6 +2437,23 @@ function renderGuestPlay(){
   }).join('  ·  ');
   $('btn-guess-next').hidden = true;
   $('inp-word').disabled = !!r.done;
+  var banner = $('round-banner');
+  if (r.done){
+    banner.hidden = false;
+    banner.className = 'round-banner' + (r.result === 'win' ? '' : ' bad');
+    banner.textContent = r.result === 'win'
+      ? ('كسبها ' + r.winner + ' — الكلمة: ' + r.word)
+      : ('محدش عرفها — الكلمة كانت: ' + r.word);
+    if (r.result === 'win'){
+      var pay = document.createElement('div');
+      pay.className = 'b-pay';
+      pay.textContent = '+' + WIN_PAYOUT + ' فلوس';
+      banner.appendChild(pay);
+    }
+  } else {
+    banner.hidden = true;
+    $('guess-msg').textContent = '';
+  }
   show('scr-guess');
 }
 function hostHandleGuestGuess(msg, dc){
@@ -2023,7 +2463,7 @@ function hostHandleGuestGuess(msg, dc){
   var slot = msg.slot || 0;
   if (normWord(guess) === normWord(S.round.word)){
     S.round.done = true; S.round.result = 'win'; S.round.winner = dc.__team || 'تيم';
-    addMoney(S.round.winner, 10);
+    addMoney(S.round.winner, WIN_PAYOUT);
     sPlay('win');
   } else {
     S.statues[slot] = Math.min(4, (S.statues[slot] || 0) + 1);
@@ -2070,6 +2510,10 @@ $('btn-history').addEventListener('click', function(){ renderHistory(); show('sc
 $('btn-board').addEventListener('click', renderBoard);
 $('btn-board-back').addEventListener('click', function(){ renderTurn(); });
 $('btn-board-close').addEventListener('click', function(){ renderTurn(); });
+$('btn-board-shop').addEventListener('click', function(){ openShop('board'); });
+$('btn-wallet').addEventListener('click', function(){ openShop('turn'); });
+$('btn-shop-back').addEventListener('click', closeShop);
+$('btn-shop-close').addEventListener('click', closeShop);
 $('btn-back').addEventListener('click', function(){ renderTurn(); });
 $('btn-newgame').addEventListener('click', newGame);
 $('btn-edit-players').addEventListener('click', editPlayers);
@@ -2101,6 +2545,7 @@ $('btn-guess-next').addEventListener('click', function(){
     S.turn = (S.turn + 1) % S.players.length;
     save();
     renderTurn();
+    syncNet();
   } else {
     advanceTurn();
   }
@@ -2132,6 +2577,7 @@ function netBootFromHash(){
 (function boot(){
   loadSoundPref();
   loadWallet();
+  loadShop();
   updateSoundBtn();
   if (netBootFromHash()) return;
   var resumed = load();
@@ -2147,5 +2593,6 @@ function netBootFromHash(){
   }
 })();
 </script>
+<div id="toast" class="toast" hidden></div>
 </body>
 </html>
