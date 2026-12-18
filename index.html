@@ -611,7 +611,7 @@ body::before{
       <div id="net-qr" class="net-qr"></div>
       <p id="net-hint" class="tiny" style="text-align:center"></p>
       <div id="net-status" class="round-banner" hidden></div>
-      <p id="net-code" class="tiny" style="word-break:break-all;margin-top:10px"></p>
+      <button id="btn-copy-link" class="btn btn-ghost btn-lg" type="button" style="margin-top:12px" hidden>نسخ اللينك</button>
     </div>
     <div class="bottom">
       <button id="btn-net-start" class="btn btn-accent btn-xl" hidden>ابدأ التصويت</button>
@@ -2785,7 +2785,7 @@ function wireChannel(dc, role){
       $('net-title').textContent = 'متصل بالمضيف';
       $('net-hint').textContent = 'استنى المضيف يبدأ.';
       $('net-qr').innerHTML = '';
-      $('net-code').textContent = '';
+      $('btn-copy-link').hidden = true;
       show('scr-net');
     }
   };
@@ -2842,8 +2842,39 @@ async function netHostRoom(){
   if (!code){ $('net-hint').textContent = 'الشبكة مش سامحة بالاتصال هنا.'; return; }
   var url = baseUrl() + '#join=' + encodeURIComponent(code);
   showQr(url);
-  $('net-code').textContent = 'لو الكاميرا مش شغالة، افتح اللينك ده على موبايل الفريق: ' + url;
+  NET.joinUrl = url;
+  var cl = $('btn-copy-link');
+  if (cl){ cl.hidden = false; cl.textContent = 'نسخ اللينك'; }
   renderNetHostLobby();
+}
+/* نسخ لينك الفريق: زرار واحد وعلامة هادية بدل ما اللينك يتطبع على الشاشة */
+function legacyCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+function copyJoinLink(){
+  var url = NET.joinUrl || '';
+  if (!url) return;
+  var b = $('btn-copy-link');
+  var done = function(){
+    if (!b) return;
+    b.textContent = 'اتنسخ ✓';
+    clearTimeout(copyJoinLink._t);
+    copyJoinLink._t = setTimeout(function(){ b.textContent = 'نسخ اللينك'; }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(function(){ legacyCopy(url); done(); });
+  } else {
+    legacyCopy(url);
+    done();
+  }
 }
 function renderNetHostLobby(){
   var n = NET.peers.length;
@@ -2855,7 +2886,7 @@ async function netJoinRoom(code){
   show('scr-net');
   $('net-title').textContent = 'بندخل الغرفة…';
   $('net-hint').textContent = '';
-  $('net-code').textContent = '';
+  $('btn-copy-link').hidden = true;
   try {
     var info = sdpUnpack(code);
     var pc = new RTCPeerConnection({ iceServers: [] });
@@ -3094,6 +3125,7 @@ $('btn-mode-local').addEventListener('click', function(){
 });
 $('btn-mode-qr').addEventListener('click', function(){ netHostRoom(); });
 $('btn-net-close').addEventListener('click', function(){ show('scr-entry'); });
+$('btn-copy-link').addEventListener('click', copyJoinLink);
 $('btn-net-start').addEventListener('click', function(){
   startGame();
   broadcast({ t:'phase', phase:'vote' });
