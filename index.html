@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07161d">
-<title>تحدي العيد</title>
+<title>الكلمة الضايعة</title>
 <style>
 /* ==========================================================================
    1) THEME  —  كل الألوان والخطوط والمسافات في هذا البلوك فقط.
@@ -82,6 +82,9 @@ h2{font-size:var(--fs-name)}
 .label{display:block;font-weight:700;margin-bottom:10px;color:var(--ink)}
 .hint{margin:12px 0 0;color:var(--muted);font-size:var(--fs-small)}
 .hero{text-align:center;padding:18px 0 4px}
+/* شعار اللعبة: الصورة كاملة زي ما هي */
+.hero-art{display:block;width:min(100%,330px);height:auto;margin:2px auto 0;border-radius:16px;
+  box-shadow:0 0 0 1px rgba(232,194,102,.3),0 16px 36px rgba(0,0,0,.5)}
 .hero .logo{font-size:clamp(44px,14vw,64px);line-height:1}
 .player-name{font-size:var(--fs-name);color:var(--accent);word-break:break-word}
 
@@ -503,7 +506,7 @@ body::before{
   <section class="screen active" id="scr-setup">
     <div class="pad scroll">
       <header class="hero">
-        <h1>تحدي العيد</h1>
+        <h1>الكلمة الضايعة</h1>
         <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonA" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonA)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
         <p class="sub">موبايل واحد بيلف على اللاعبين، وكل دور بيطلع تحدي: تمرين أو حاجة تعملها قدام الكل.</p>
       </header>
@@ -527,7 +530,7 @@ body::before{
   <section class="screen" id="scr-entry">
     <div class="pad scroll">
       <header class="hero">
-        <h1>تحدي العيد</h1>
+        <img class="hero-art" src="art/logo.jpg" alt="الكلمة الضايعة" width="1254" height="1254">
         <div class="eid-greet"><svg class="g-orn" viewBox="0 0 60 28" aria-hidden="true"><defs><mask id="moonB" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="28"><rect x="0" y="0" width="60" height="28" fill="#fff"/><circle cx="39.8" cy="11" r="8.6" fill="#000"/></mask></defs><circle cx="35" cy="14" r="9.8" fill="currentColor" mask="url(#moonB)"/><path d="M15 9.4l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5z" fill="currentColor" opacity=".72"/><circle cx="51.5" cy="20" r="1.2" fill="currentColor" opacity=".6"/></svg><span>عيد مبارك، وكل سنة وأنتم طيبين</span></div>
         <p class="sub">المجموعة بتصوّت على مكان، وكل مكان ليه كلماته وتحدياته. الكلمة مخفية، وكل غلطة بتكمّل التمثال.</p>
       </header>
@@ -589,7 +592,7 @@ body::before{
   <!-- ============ NET (team mode) ============ -->
   <section class="screen" id="scr-net">
     <div class="topbar">
-      <span class="brand">لعبة الفرق</span>
+      <span class="brand">الكلمة الضايعة</span>
       <button id="btn-net-close" class="btn btn-ghost btn-sm">رجوع</button>
     </div>
     <div class="pad scroll">
@@ -625,7 +628,7 @@ body::before{
   <!-- ============ GUESS ============ -->
   <section class="screen" id="scr-guess">
     <div class="topbar">
-      <span class="brand">الكلمة المخفية</span>
+      <span class="brand">الكلمة الضايعة</span>
       <span id="guess-player" class="topbar-name">—</span>
       <button class="btn btn-ghost snd-btn" id="btn-sound2">صوت</button>
     </div>
@@ -752,7 +755,7 @@ body::before{
   <!-- ============ TURN ============ -->
   <section class="screen" id="scr-turn">
     <div class="topbar">
-      <span class="brand">تحدي العيد</span>
+      <span class="brand">الكلمة الضايعة</span>
       <div class="topbar-actions">
         <button id="btn-sound" class="btn btn-ghost snd-btn">صوت</button>
         <button id="btn-board" class="btn btn-ghost btn-sm">المتصدرين</button>
