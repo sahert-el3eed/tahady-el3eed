@@ -1,93 +1,74 @@
 import { launch, sleep } from './cdp.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-
-const DIR = '/downloads/tahady';
-const SHOTS = DIR + '/shots';
-const PORT = 8782;
-const BASE = process.env.BASE || '';
-const server = BASE ? { kill(){} } : spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: DIR, stdio: 'ignore' });
-await sleep(BASE ? 0 : 700);
-const ROOT = BASE || `http://127.0.0.1:${PORT}`;
-
-const out = { checks: {}, errors: [] };
-let c;
-try {
-  c = await launch();
-  const url = `${ROOT}/index.html`;
-  await c.navigate(url);
+const DIR='/downloads/tahady', SHOTS=DIR+'/shots-timer';
+fs.mkdirSync(SHOTS,{recursive:true});
+const PORT=8894;
+const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:DIR,stdio:'ignore'});
+await sleep(800);
+const c=await launch();
+const info=async(tag)=>console.log(tag, JSON.stringify(await c.eval(`(()=>({fin:{hidden:$('btn-finish').hidden,disabled:$('btn-finish').disabled,text:$('btn-finish').textContent,cls:$('btn-finish').className},give:$('btn-give-up').hidden,q:$('q-panel').hidden,hints:(S.round&&S.round.hints)?S.round.hints.length:null,screen:[...document.querySelectorAll('.screen')].filter(s=>s.classList.contains('active')).map(s=>s.id)}))()`)));
+try{
+  await c.navigate(`http://127.0.0.1:${PORT}/index.html`);
   await c.eval('localStorage.clear()');
-  // seed a session whose next physical draw is the 60-second squat hold
-  await c.eval(`localStorage.setItem('tahady-el3eed-v1', JSON.stringify({players:['أحمد','سارة'],turn:0,history:[],queues:{physical:[7],performance:[],dare:[]},lastUsed:{physical:null,performance:null,dare:null}}))`);
-  await c.navigate(url);
-  out.checks.resumed = await c.text('#turn-name');
+  await c.navigate(`http://127.0.0.1:${PORT}/index.html`);
+  await sleep(500);
+  await c.tap('#btn-mode-local');
+  for (const p of ['أحمد','محمود']) { await c.type('#inp-name', p); await c.tap('#btn-add'); }
+  await c.tap('#btn-start'); await sleep(300);
+  await c.tap('#vote-grid .vote-card'); await c.tap('#vote-grid .vote-card'); await sleep(200);
+  await c.tap('#btn-vote-start'); await sleep(300);
+  await c.tap('#btn-section-start'); await sleep(500);
 
-  await c.eval('Math.random = () => 0.3'); // forces the physical pool
-  await c.tap('#btn-draw');
-  await sleep(200);
-  out.checks.text = await c.text('#ch-text');
-  out.checks.badge = await c.text('#ch-badge');
-  out.checks.startDigits = await c.text('#timer-digits');
-  out.checks.finishClsIdle = await c.eval('document.getElementById("btn-finish").className');
-
-  await c.tap('#btn-main');
-  await sleep(2200);
-  const running = await c.text('#timer-digits');
-  const stateRunning = await c.text('#timer-state');
-  await c.tap('#btn-pause');
-  await sleep(600);
-  const paused1 = await c.text('#timer-digits');
-  await sleep(1200);
-  const paused2 = await c.text('#timer-digits');
-  await c.shot(`${SHOTS}/09-timer-running.png`);
-  await c.tap('#btn-main'); // resume
-  await sleep(1300);
-  const resumed = await c.text('#timer-digits');
-  out.checks.running = running;
-  out.checks.stateRunning = stateRunning;
-  out.checks.pausedHeld = paused1 === paused2;
-  out.checks.resumedMoved = resumed !== paused1;
-
-  // let the countdown reach zero
-  const t0 = Date.now();
-  let finalDigits = '';
-  while (Date.now() - t0 < 70000) {
-    finalDigits = await c.text('#timer-digits');
-    if (finalDigits === '0:00') break;
-    await sleep(1000);
-  }
+  // --- timed challenge, 5 minutes ---
+  await c.eval("(()=>{S.current={type:'physical',text:'تمرين ٥ دقايق',orig:'',warning:'',parsed:{kind:'time',seconds:300},player:currentPlayer()};renderChallenge();return 1;})()");
   await sleep(400);
-  out.checks.finalDigits = finalDigits;
-  out.checks.elapsedSec = Math.round((Date.now() - t0) / 1000);
-  out.checks.finishedClass = await c.eval('document.getElementById("timer-digits").classList.contains("finished")');
-  out.checks.stateEnd = await c.text('#timer-state');
-  out.checks.ctrlHiddenAtEnd = !(await c.visible('#ctrl-row'));
-  out.checks.finishClsEnd = await c.eval('document.getElementById("btn-finish").className');
-  out.checks.beepTried = await c.eval('typeof (window.AudioContext||window.webkitAudioContext) === "function"');
-  await c.shot(`${SHOTS}/10-timer-ended.png`);
+  await info('timed-fresh');
+  await c.shot(`${SHOTS}/1-timed-locked.png`);
+  // try to cheat: tap finish immediately (disabled -> nothing)
+  await c.eval("$('btn-finish').click()"); await sleep(300);
+  await info('after-cheat-tap');
+  // start the clock, wait 2s, try again
+  await c.tap('#btn-main'); await sleep(2200);
+  await info('running-2s');
+  await c.eval("$('btn-finish').click()"); await sleep(200);
+  await info('after-cheat-tap2');
+  await c.shot(`${SHOTS}/2-timed-running.png`);
+  // give up -> no hint
+  await c.tap('#btn-give-up'); await sleep(500);
+  await info('after-giveup');
+  console.log('giveup kicker:', await c.eval("$('done-kicker').textContent"), '| hints:', await c.eval("S.round.hints.length"));
+  await c.shot(`${SHOTS}/3-giveup-done.png`);
 
-  // a dare with its warning
-  await c.eval('localStorage.clear()');
-  await c.navigate(`${ROOT}/index.html`);
-  for (const p of ['أحمد', 'سارة']) { await c.type('#inp-name', p); await c.tap('#btn-add'); }
-  await c.tap('#btn-start');
-  await c.eval('Math.random = () => 0.05'); // forces the dare pool
-  await c.tap('#btn-draw');
-  await sleep(200);
-  out.checks.dareText = await c.text('#ch-text');
-  out.checks.dareWarning = await c.text('#ch-warning');
-  out.checks.dareWarningVisible = await c.visible('#ch-warning');
-  out.checks.dareFinishCls = await c.eval('document.getElementById("btn-finish").className');
-  out.checks.dareCtrlHidden = !(await c.visible('#ctrl-row'));
-  await c.shot(`${SHOTS}/11-dare.png`);
+  // --- short timed challenge: let it finish honestly ---
+  await c.eval("renderTurn()"); await sleep(300);
+  await c.eval("(()=>{S.current={type:'physical',text:'تمرين ٣ ثواني',orig:'',warning:'',parsed:{kind:'time',seconds:3},player:currentPlayer()};renderChallenge();return 1;})()");
+  await sleep(300);
+  await c.tap('#btn-main'); await sleep(3600);
+  await info('after-3s');
+  await c.shot(`${SHOTS}/4-timed-done.png`);
+  await c.tap('#btn-did-yes'); await sleep(400);
+  console.log('honest hint count:', await c.eval("S.round.hints.length"), '| kicker:', await c.eval("$('done-kicker').textContent"));
 
-  out.logs = c.logs.slice(0, 20);
-} catch (e) {
-  out.errors.push(String(e && e.stack || e));
-  if (c) { try { await c.shot(`${SHOTS}/99-error-timer.png`); } catch (e2) {} }
-} finally {
-  if (c) await c.close();
-  server.kill('SIGKILL');
-}
-fs.writeFileSync('/tmp/test-timer.json', JSON.stringify(out, null, 2));
-console.log(JSON.stringify(out, null, 2));
+  // --- reps challenge ---
+  await c.eval("renderTurn()"); await sleep(300);
+  await c.eval("(()=>{S.current={type:'physical',text:'٢٠ تكرار',orig:'',warning:'',parsed:{kind:'reps',count:20,per:null},player:currentPlayer()};renderChallenge();return 1;})()");
+  await sleep(300);
+  await info('reps-fresh');
+  await c.eval("$('btn-finish').click()"); await sleep(200);
+  await info('reps-cheat-tap');
+  await c.shot(`${SHOTS}/5-reps-locked.png`);
+  await c.eval("(()=>{R.count=R.target;R.done=true;renderReps();return 1;})()"); await sleep(200);
+  await info('reps-complete');
+
+  // --- free challenge still fine ---
+  await c.eval("renderTurn()"); await sleep(300);
+  await c.eval("(()=>{S.current={type:'dare',text:'قول حاجة',orig:'',warning:'',parsed:{kind:'free'},player:currentPlayer()};renderChallenge();return 1;})()");
+  await sleep(300);
+  await info('free');
+  await c.tap('#btn-finish'); await sleep(400);
+  await info('free-ask');
+  await c.shot(`${SHOTS}/6-free.png`);
+  console.log('errors:', JSON.stringify(c.logs.filter(l=>/error/i.test(l)).slice(0,6)));
+} catch(e){ console.log('ERR', e.message); }
+finally { await c.close(); server.kill(); }

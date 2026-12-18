@@ -801,6 +801,7 @@ body::before{
         <button id="btn-pause" class="btn btn-ghost">إيقاف مؤقت</button>
       </div>
       <button id="btn-finish" class="btn btn-accent btn-lg">خلّصت التحدي</button>
+      <button id="btn-give-up" class="btn btn-ghost btn-sm" hidden>معملتوش · من غير مساعدة</button>
     </div>
   </section>
 
@@ -1222,11 +1223,14 @@ function renderChallenge(){
   $('btn-finish').textContent = 'خلّصت التحدي';
   $('btn-finish').className = 'btn btn-ghost btn-lg';
   $('btn-finish').hidden = false;
+  $('btn-finish').disabled = false;
+  $('btn-give-up').hidden = true;
   T = null; R = null;
 
   if (c.parsed.kind === 'time'){
     T = {mode:'down', total:c.parsed.seconds, elapsed:0, running:false, startedAt:0, id:null, done:false};
     $('mod-timer').hidden = false;
+    $('btn-give-up').hidden = false;
     $('ctrl-row').hidden = false;
     $('timer-digits').classList.remove('finished');
     $('timer-state').textContent = 'الوقت: ' + fmtClock(c.parsed.seconds);
@@ -1234,6 +1238,7 @@ function renderChallenge(){
   } else if (c.parsed.kind === 'reps'){
     R = {count:0, target:c.parsed.count, per:c.parsed.per, done:false};
     $('mod-reps').hidden = false;
+    $('btn-give-up').hidden = false;
     $('btn-tap').hidden = false;
     $('reps-target').textContent = c.parsed.count;
     $('reps-state').textContent = c.parsed.per === 'arm' ? 'لكل دراع' : (c.parsed.per === 'leg' ? 'لكل رجل' : 'العدّ');
@@ -1266,7 +1271,14 @@ function renderTimer(){
       $('btn-pause').hidden = true;
       $('ctrl-row').hidden = true;
       $('btn-finish').className = 'btn btn-accent btn-lg';
+      $('btn-finish').disabled = false;
+      $('btn-finish').textContent = 'خلّصت التحدي';
     } else {
+      /* الوقت لسه ما خلصش: مفيش «خلّصت» غير لما العدّاد يخلص فعلاً */
+      var fb = $('btn-finish');
+      fb.className = 'btn btn-ghost btn-lg';
+      fb.disabled = true;
+      fb.textContent = 'لسه فاضل ' + fmtClock(left);
       $('btn-main').hidden = false;
       $('btn-main').textContent = T.running ? 'شغّال…' : (e > 0 ? 'كمّل' : 'ابدأ');
       $('btn-main').disabled = T.running;
@@ -1327,9 +1339,14 @@ function renderReps(){
     $('btn-tap').textContent = 'تم ✓';
     $('reps-state').textContent = 'خلصت العدّة';
     $('btn-finish').className = 'btn btn-accent btn-lg';
+    $('btn-finish').disabled = false;
+    $('btn-finish').textContent = 'خلّصت التحدي';
   } else {
     $('reps-count').classList.remove('finished');
     $('reps-state').textContent = (R.per === 'arm' ? 'لكل دراع · ' : (R.per === 'leg' ? 'لكل رجل · ' : '')) + (R.target - R.count) + ' فاضل';
+    $('btn-finish').className = 'btn btn-ghost btn-lg';
+    $('btn-finish').disabled = true;
+    $('btn-finish').textContent = 'فاضل ' + (R.target - R.count) + ' تكرار';
   }
 }
 function tapRep(){
@@ -1404,8 +1421,23 @@ function askDid(){
   $('ctrl-row').hidden = true;
   $('btn-tap').hidden = true;
   $('btn-finish').hidden = true;
+  $('btn-give-up').hidden = true;
   $('q-panel').hidden = false;
   sPlay('start');
+}
+/* «خلّصت التحدي» مش بتفتح غير لما مقياس التحدي يتحقق فعلاً:
+   الوقت يخلص في تحدّي بالوقت، أو العدّة توصل للرقم في تحدّي التكرارات. */
+function claimChallenge(){
+  var c = S.current;
+  if (!c) return;
+  if (c.parsed.kind === 'time' && (!T || !T.done)) return;
+  if (c.parsed.kind === 'reps' && (!R || !R.done)) return;
+  askDid();
+}
+/* الانسحاب: مفيش مساعدة، والتحدي بيتسجل إنه اتعملش */
+function giveUpChallenge(){
+  if (T) timerStop();
+  finishChallenge(false);
 }
 
 /* ==========================================================================
@@ -2835,7 +2867,8 @@ $('btn-draw').addEventListener('click', drawChallenge);
 $('btn-skip').addEventListener('click', skipTurn);
 $('btn-main').addEventListener('click', timerStart);
 $('btn-pause').addEventListener('click', timerPause);
-$('btn-finish').addEventListener('click', askDid);
+$('btn-finish').addEventListener('click', claimChallenge);
+$('btn-give-up').addEventListener('click', giveUpChallenge);
 $('btn-did-yes').addEventListener('click', function(){ finishChallenge(true); });
 $('btn-did-no').addEventListener('click', function(){ finishChallenge(false); });
 $('btn-tap').addEventListener('click', tapRep);
